@@ -1,0 +1,16 @@
+{
+  "name": "NS POS — Bán hàng Nón Sơn",
+  "short_name": "NS POS",
+  "description": "Ứng dụng bán hàng tại cửa hàng Nón Sơn",
+  "lang": "vi",
+  "start_url": "/nspos/",
+  "scope": "/nspos/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F5F7",
+  "theme_color": "#F5F5F7",
+  "icons": [
+    { "src": "/nspos/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/nspos/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

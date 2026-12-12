@@ -1,0 +1,25 @@
+name: Dựng tệp cài Android (APK)
+# Chạy tay ở tab Actions, hoặc tự chạy khi gắn nhãn phiên bản (v0.1.0, v0.2.0…)
+on:
+  workflow_dispatch: {}
+  push: { tags: ['v*'] }
+permissions: { contents: read }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+        env: { EXPO_NO_TELEMETRY: 1, CI: 1 }
+      - run: cd android && ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nspos-android
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

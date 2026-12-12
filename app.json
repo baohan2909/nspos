@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "NS POS",
+    "slug": "nspos",
+    "version": "0.1.0",
+    "scheme": "nspos",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.nonson.pos",
+      "infoPlist": {
+        "NSCameraUsageDescription": "NS POS dùng camera để quét mã vạch sản phẩm.",
+        "NSMicrophoneUsageDescription": "NS POS dùng micro để lên đơn bằng giọng nói.",
+        "NSSpeechRecognitionUsageDescription": "NS POS chuyển lời nói thành lệnh bán hàng.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "vn.nonson.pos",
+      "adaptiveIcon": {
+        "backgroundColor": "#F5F5F7",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "NS POS",
+      "shortName": "NS POS",
+      "lang": "vi",
+      "themeColor": "#F5F5F7",
+      "backgroundColor": "#F5F5F7",
+      "display": "standalone"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "NS POS dùng camera để quét mã vạch sản phẩm.",
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "experiments": {
+      "baseUrl": "/nspos"
+    }
+  }
+}
