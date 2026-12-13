@@ -8,7 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bieu } from './Bieu';
-import { bong, chu, DAI_NHAN, do_, mau, quang } from './mau';
+import { bong, chu, DAI_DO, DAI_NHAN, DAI_NHAT, DAI_TOI, DAI_TRANG, do_, mau, quang, quangDo, quangNhat, quangToi } from './mau';
 import { Kinh } from './Kinh';
 import { useBao } from '../lib/kho';
 
@@ -37,34 +37,38 @@ export function DaiNhan({ style, children, mauDai }: { style?: StyleProp<ViewSty
 export function Nut({ chu: nhan, onPress, kieu = 'chinh', bieu, dangChay, tat, style, nho, testID }: {
   chu: string; onPress?: () => void; kieu?: KieuNut; bieu?: string; dangChay?: boolean; tat?: boolean; style?: StyleProp<ViewStyle>; nho?: boolean; testID?: string;
 }) {
-  const sac = kieu === 'chinh' ? '#FFFFFF' : kieu === 'nguy' ? mau.loi : kieu === 'phu' ? mau.chu : mau.nhan;
+  // chinh: dải xanh ngọc, chữ trắng · phu/mo: dải xanh ngọc nhạt, chữ xanh ngọc đậm · nguy: dải đỏ, chữ trắng — tất cả có quầng sáng tròn
+  const dai = kieu === 'chinh' ? DAI_NHAN : kieu === 'nguy' ? DAI_DO : DAI_NHAT;
+  const vien = kieu === 'chinh' ? quang : kieu === 'nguy' ? quangDo : quangNhat;
+  const sac = kieu === 'chinh' || kieu === 'nguy' ? '#FFFFFF' : mau.nhan;
   const khoa = !!tat || !!dangChay;
   const cao = nho ? 44 : 54;
-  const ruot = (
-    <>
-      {dangChay ? <ActivityIndicator color={sac} /> : bieu ? <Bieu ten={bieu} co={nho ? 18 : 20} sac={sac} day={2.2} /> : null}
-      <Text numberOfLines={1} style={{ color: sac, fontSize: nho ? 15 : 16, fontWeight: '700', fontFamily: chu.ten.fontFamily }}>{nhan}</Text>
-    </>
-  );
-  const hang: ViewStyle = { height: cao, borderRadius: cao / 2, paddingHorizontal: nho ? 16 : 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 };
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={nhan} accessibilityState={{ disabled: khoa }} aria-disabled={khoa} disabled={khoa}
       onPress={() => { rung('nhe'); onPress?.(); }}
-      style={({ pressed }) => [{ borderRadius: cao / 2, opacity: khoa ? 0.45 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, kieu === 'chinh' && !khoa ? quang : null, style]}>
-      {kieu === 'chinh' ? <DaiNhan style={hang}>{ruot}</DaiNhan>
-        : kieu === 'phu' ? <Kinh style={hang}>{ruot}</Kinh>
-        : <View style={[hang, { backgroundColor: kieu === 'nguy' ? mau.loiNhat : 'transparent' }]}>{ruot}</View>}
+      style={({ pressed }) => [{ borderRadius: cao / 2, opacity: khoa ? 0.45 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, khoa ? null : vien, style]}>
+      <DaiNhan mauDai={dai} style={{ height: cao, borderRadius: cao / 2, paddingHorizontal: nho ? 16 : 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        {dangChay ? <ActivityIndicator color={sac} /> : bieu ? <Bieu ten={bieu} co={nho ? 18 : 20} sac={sac} day={2.2} /> : null}
+        <Text numberOfLines={1} style={{ color: sac, fontSize: nho ? 15 : 16, fontWeight: '700', fontFamily: chu.ten.fontFamily }}>{nhan}</Text>
+      </DaiNhan>
     </Pressable>
   );
 }
 
-export function NutTron({ bieu, onPress, co = 44, sac = mau.nhan, nen, nhan, testID, toi }: { bieu: string; onPress?: () => void; co?: number; sac?: string; nen?: string; nhan: string; testID?: string; toi?: boolean }) {
-  const hinh: ViewStyle = { width: co, height: co, borderRadius: co / 2, alignItems: 'center', justifyContent: 'center' };
-  const bieuTuong = <Bieu ten={bieu} co={Math.round(co * 0.45)} sac={sac} day={2.1} />;
+// Nút tròn biểu tượng: cũng là dải chuyển sắc + quầng sáng tròn. kieu: nhat (mặc định) · chinh · nguy · toi (trên nền tối) · sang (đèn đang bật)
+export function NutTron({ bieu, onPress, co = 44, sac, kieu = 'nhat', toi, nhan, testID }: {
+  bieu: string; onPress?: () => void; co?: number; sac?: string; kieu?: 'nhat' | 'chinh' | 'nguy' | 'toi' | 'sang'; toi?: boolean; nhan: string; testID?: string;
+}) {
+  const k = toi && kieu === 'nhat' ? 'toi' : kieu;
+  const dai = k === 'chinh' ? DAI_NHAN : k === 'nguy' ? DAI_DO : k === 'toi' ? DAI_TOI : k === 'sang' ? DAI_TRANG : DAI_NHAT;
+  const vien = k === 'chinh' ? quang : k === 'nguy' ? quangDo : k === 'toi' ? quangToi : quangNhat;
+  const mauBieu = sac || (k === 'nhat' ? mau.nhan : k === 'sang' ? mau.chu : '#FFFFFF');
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={nhan} hitSlop={6} onPress={() => { rung('nhe'); onPress?.(); }}
-      style={({ pressed }) => ({ borderRadius: co / 2, opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
-      {nen ? <View style={[hinh, { backgroundColor: nen }]}>{bieuTuong}</View> : <Kinh toi={toi} style={hinh}>{bieuTuong}</Kinh>}
+      style={({ pressed }) => [{ borderRadius: co / 2, transform: [{ scale: pressed ? 0.92 : 1 }] }, vien]}>
+      <DaiNhan mauDai={dai} style={{ width: co, height: co, borderRadius: co / 2, alignItems: 'center', justifyContent: 'center' }}>
+        <Bieu ten={bieu} co={Math.round(co * 0.45)} sac={mauBieu} day={2.1} />
+      </DaiNhan>
     </Pressable>
   );
 }

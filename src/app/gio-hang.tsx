@@ -129,7 +129,7 @@ export default function GioHang() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: mau.nenTam }}>
       <TieuDeMan tieuDe="Giỏ hàng" phu={`${gio.soSp} sản phẩm`} quayLai={() => router.back()}
-        phai={!trong ? <NutTron testID="nut-xoa-gio" bieu="xoa" nhan="Xóa cả giỏ" sac={mau.loi} nen={mau.loiNhat} onPress={() => { huyYeuCau(); useGio.getState().lamTrong(); }} /> : undefined} />
+        phai={!trong ? <NutTron testID="nut-xoa-gio" bieu="xoa" nhan="Xóa cả giỏ" kieu="nguy" onPress={() => { huyYeuCau(); useGio.getState().lamTrong(); }} /> : undefined} />
       {trong ? <ManTrong bieu="tui" tieuDe="Giỏ hàng trống" moTa="Quét mã, nói hoặc chạm sản phẩm ở màn Bán hàng để thêm."><Nut chu="Về màn Bán hàng" kieu="phu" onPress={() => router.back()} style={{ marginTop: 8 }} /></ManTrong> : (
         <>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: do_.le, paddingBottom: 24, gap: do_.khe, width: '100%', maxWidth: 720, alignSelf: 'center' }}>

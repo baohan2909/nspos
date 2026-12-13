@@ -12,6 +12,11 @@ export const mau = {
 // Dải chuyển sắc của nút chính: xanh ngọc đậm → xanh ngọc sáng, kèm quầng sáng đều (không đổ bóng tối xuống)
 export const DAI_NHAN = ['#1E5F63', '#3FB6A8'] as const;
 export const DAI_HONG = ['#B3005A', '#D6006C', '#E2407F'] as const;
+// Mọi nút đều là dải chuyển sắc + quầng sáng tròn lan đều (anh chốt 13/12/2026). Nút phụ: dải xanh ngọc nhạt.
+export const DAI_NHAT = ['#F4FBF9', '#D6EEE9'] as const;
+export const DAI_DO = ['#C8322B', '#E0594F'] as const;
+export const DAI_TOI = ['#34413F', '#151C1D'] as const;
+export const DAI_TRANG = ['#FFFFFF', '#E3E8E7'] as const;
 export const do_ = { le: 20, khe: 12, dem: 16, boThe: 24, boTam: 28, boAnh: 16 };
 const phong = Platform.select({ ios: undefined, android: undefined, default: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif' });
 const coSo: TextStyle = { color: mau.chu, fontFamily: phong };
@@ -30,8 +35,12 @@ export const bong = Platform.select({
   web: { boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 20px rgba(16,40,42,0.06)' } as any,
   default: { shadowColor: '#10282A', shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
 });
-// Quầng sáng của nút chính: lan đều, offset 0 (theo quy tắc nút của anh)
-export const quang = Platform.select({
-  web: { boxShadow: '0 0 10px rgba(63,182,168,0.28), inset 0 1px 0 rgba(255,255,255,0.3)' } as any,
-  default: { shadowColor: '#3FB6A8', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, elevation: 4 },
+// Quầng sáng tròn quanh nút: lan đều, offset 0 — không đổ bóng tối xuống (theo quy tắc nút của anh)
+const taoQuang = (mauQuang: string, doDam: number, web: string) => Platform.select({
+  web: { boxShadow: `${web}, inset 0 1px 0 rgba(255,255,255,0.35)` } as any,
+  default: { shadowColor: mauQuang, shadowOpacity: doDam, shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, elevation: 4 },
 });
+export const quang = taoQuang('#3FB6A8', 0.35, '0 0 10px rgba(63,182,168,0.28)');
+export const quangNhat = taoQuang('#3FB6A8', 0.25, '0 0 10px rgba(63,182,168,0.22)');
+export const quangDo = taoQuang('#C8322B', 0.3, '0 0 10px rgba(200,50,43,0.28)');
+export const quangToi = taoQuang('#FFFFFF', 0.15, '0 0 10px rgba(255,255,255,0.14)');

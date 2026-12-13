@@ -6,7 +6,7 @@ import { usePhien } from '@/lib/kho';
 import { Bieu } from '@/ui/Bieu';
 import { Kinh } from '@/ui/Kinh';
 import { DaiNhan, rung } from '@/ui/co-ban';
-import { chu, mau, quang } from '@/ui/mau';
+import { chu, DAI_NHAT, mau, quang, quangNhat } from '@/ui/mau';
 
 const MUC: Record<string, { nhan: string; bieu: string }> = {
   index: { nhan: 'Bán hàng', bieu: 'tui' }, 'don-hang': { nhan: 'Đơn hàng', bieu: 'hoadon' },
@@ -26,9 +26,11 @@ function ThanhTab({ state, emitter, navigateToTab }: any) {
             return (
               <Pressable key={r.key} testID={`tab-${r.name}`} accessibilityRole="tab" accessibilityLabel={m.nhan} accessibilityState={{ selected: chon }}
                 onPress={() => { rung('nhe'); const e = emitter?.emit?.({ type: 'tabPress', target: r.key, canPreventDefault: true }); if (!chon && !e?.defaultPrevented) navigateToTab(r.key); }}
-                style={{ flex: 1, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: chon ? mau.nhanChon : 'transparent' }}>
+                style={[{ flex: 1, height: 52, borderRadius: 26 }, chon ? quangNhat : null]}>
+                <DaiNhan mauDai={chon ? DAI_NHAT : ['transparent', 'transparent']} style={{ flex: 1, borderRadius: 26, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
                 <Bieu ten={m.bieu} co={22} sac={chon ? mau.nhan : '#3D4B4C'} day={chon ? 2.2 : 1.9} />
                 <Text numberOfLines={1} style={{ fontSize: 11, lineHeight: 13, fontWeight: chon ? '700' : '600', color: chon ? mau.nhan : '#3D4B4C', fontFamily: chu.ten.fontFamily }}>{m.nhan}</Text>
+                </DaiNhan>
               </Pressable>
             );
           })}

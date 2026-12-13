@@ -70,12 +70,12 @@ export default function Quet() {
       </View>
 
       <View style={{ position: 'absolute', top: le.top + 10, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <NutTron testID="nut-dong-quet" bieu="dong" nhan="Đóng" sac="#FFF" toi onPress={() => router.back()} />
+        <NutTron testID="nut-dong-quet" bieu="dong" nhan="Đóng" toi onPress={() => router.back()} />
         <Kinh toi style={{ height: 44, paddingHorizontal: 16, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: mau.sang }} />
           <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '600', fontFamily: chu.ten.fontFamily }}>Quét liên tục</Text>
         </Kinh>
-        {coDenPin ? <NutTron bieu="den" nhan="Đèn pin" sac={den ? '#0E1A1B' : '#FFF'} nen={den ? '#FFF' : undefined} toi onPress={() => setDen(!den)} /> : <View style={{ width: 44 }} />}
+        {coDenPin ? <NutTron bieu="den" nhan="Đèn pin" kieu={den ? 'sang' : 'toi'} onPress={() => setDen(!den)} /> : <View style={{ width: 44 }} />}
       </View>
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingBottom: Math.max(le.bottom, 14), alignItems: 'center' }}>
