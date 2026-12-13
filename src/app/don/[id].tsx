@@ -8,6 +8,7 @@ import { ngayGio, tenHinhThuc, tien } from '@/lib/dinh-dang';
 import { AnhSP, Dong, HuyHieu, Ke, ManTrong, Nut, ONhap, The, TieuDeMan } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
 import { nhanVai } from '../gio-hang';
+import { NenHao } from '@/ui/NenHao';
 
 export interface DongDon { id: number; loai: string; barcode: string; ma: string; ten: string; hinh: string | null; gia_niem_yet: number; gia_tra: number; vai: string | null; nhom: number | null; da_doi: boolean }
 export interface ChiTietDon {
@@ -45,6 +46,7 @@ export default function DonCt() {
   const duocHuy = hoanTat && (nguoi?.vai_tro === 'ADMIN' || new Date(d?.tao_luc).toDateString() === new Date().toDateString());
   return (
     <View style={{ flex: 1, backgroundColor: mau.nen }}>
+      <NenHao kieu="nhan" />
       <TieuDeMan tieuDe={d ? (laDoi ? 'Phiếu đổi hàng' : 'Đơn bán') : 'Đơn hàng'} phu={d ? d.ma_don : undefined} quayLai={() => (router.canGoBack() ? router.back() : router.replace('/don-hang'))} />
       {!d ? (tai ? <ActivityIndicator color={mau.nhan} style={{ marginTop: 60 }} /> : <ManTrong bieu="hoadon" tieuDe="Không tìm thấy đơn" />) : (
         <ScrollView contentContainerStyle={{ paddingHorizontal: do_.le, paddingBottom: le.bottom + 32, gap: do_.khe, width: '100%', maxWidth: 720, alignSelf: 'center' }}>

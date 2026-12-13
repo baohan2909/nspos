@@ -8,6 +8,7 @@ import { boDau, ngayGio, tien } from '@/lib/dinh-dang';
 import { Bieu } from '@/ui/Bieu';
 import { AnhSP, HuyHieu, ManTrong, ONhap, TieuDeMan, useKhung } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
+import { NenHao } from '@/ui/NenHao';
 
 export default function TonKho() {
   const router = useRouter(); const le = useSafeAreaInsets(); const { leNgoai } = useKhung();
@@ -34,6 +35,7 @@ export default function TonKho() {
 
   return (
     <View style={{ flex: 1, backgroundColor: mau.nen }}>
+      <NenHao kieu="nhan" />
       <FlatList data={ds} keyExtractor={(s) => s.b} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingHorizontal: do_.le + leNgoai, paddingBottom: le.bottom + 110 }}
         ListHeaderComponent={(

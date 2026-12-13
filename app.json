@@ -2,7 +2,7 @@
   "expo": {
     "name": "NS POS",
     "slug": "nspos",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "scheme": "nspos",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -20,7 +20,7 @@
     "android": {
       "package": "vn.nonson.pos",
       "adaptiveIcon": {
-        "backgroundColor": "#F5F5F7",
+        "backgroundColor": "#EEF2F1",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -37,8 +37,8 @@
       "name": "NS POS",
       "shortName": "NS POS",
       "lang": "vi",
-      "themeColor": "#F5F5F7",
-      "backgroundColor": "#F5F5F7",
+      "themeColor": "#EEF2F1",
+      "backgroundColor": "#EEF2F1",
       "display": "standalone"
     },
     "plugins": [

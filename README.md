@@ -1,7 +1,7 @@
 # NS POS — ứng dụng bán hàng Nón Sơn
 
 Một bộ mã nguồn chạy ba nơi: **bản web** (mở bằng Safari/Chrome, thêm được vào màn hình chính), **Android** và **iPhone**.
-Phiên bản: 0.1.0 · Expo SDK 58 · React Native 0.88 · TypeScript.
+Phiên bản: 0.2.0 (giao diện kính lỏng kiểu iOS 27) · Expo SDK 58 · React Native 0.88 · TypeScript.
 
 ## Đã có trong bản 0.1.0
 

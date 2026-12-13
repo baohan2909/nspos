@@ -7,6 +7,7 @@ import { bao, baoLoi, goiPos, SanPham, useDanhMuc, useGio, usePhien } from '@/li
 import { tachMa, tenHien, tenMau, tien, xepMaTheoCo } from '@/lib/dinh-dang';
 import { AnhSP, HuyHieu, ManTrong, Nut, The, TieuDeMan, rung, useKhung } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
+import { NenHao } from '@/ui/NenHao';
 
 interface Ct { sp: SanPham; bien_the: SanPham[]; cua_hang: { ma_ch: string; ten: string; khu_vuc: string | null; ton: number; km: number | null }[] }
 
@@ -34,6 +35,7 @@ export default function SanPhamCt() {
   const them = () => { if (!sp) return; useDanhMuc.getState().them(sp); useGio.getState().them(sp.b); rung('vua'); bao(`Đã thêm ${sp.m}`, 'tot'); };
   return (
     <View style={{ flex: 1, backgroundColor: mau.nen }}>
+      <NenHao kieu="nhan" />
       <TieuDeMan tieuDe={sp ? sp.m : 'Sản phẩm'} phu={sp?.n3 || undefined} quayLai={() => router.back()} />
       {!sp ? (tai ? <ActivityIndicator color={mau.nhan} style={{ marginTop: 60 }} /> : <ManTrong bieu="hop" tieuDe="Không có mã này trong danh mục" />) : (
         <>

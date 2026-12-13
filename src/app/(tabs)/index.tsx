@@ -1,14 +1,16 @@
 // Màn Bán hàng: lưới sản phẩm có ảnh, tìm kiếm, lọc ngành, chạm cỡ để thêm vào giỏ
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bao, baoLoi, SanPham, tinhGio, useDanhMuc, useGio, useHangCho, usePhien } from '@/lib/kho';
 import { boDau, tachMa, tenHien, tien, xepMaTheoCo } from '@/lib/dinh-dang';
 import { Bieu } from '@/ui/Bieu';
 import { ChonCuaHang } from '@/ui/ChonCuaHang';
-import { AnhSP, Chip, HuyHieu, ManTrong, NutTron, ONhap, TieuDeMan, rung, useKhung } from '@/ui/co-ban';
-import { bong, chu, do_, mau } from '@/ui/mau';
+import { AnhSP, Chip, DaiNhan, HuyHieu, ManTrong, NutTron, ONhap, TieuDeMan, rung, useKhung } from '@/ui/co-ban';
+import { Kinh } from '@/ui/Kinh';
+import { bong, chu, do_, mau, quang } from '@/ui/mau';
+import { NenHao } from '@/ui/NenHao';
 
 interface MauSP { khoa: string; ten: string; hinh: string | null; gia: number; giaSale: number | null; ton: number; bienThe: SanPham[] }
 const xepCo = (a: SanPham, b: SanPham) => xepMaTheoCo(a.m, b.m);
@@ -33,32 +35,38 @@ export function gomMau(sp: SanPham[], q: string, loc: Loc, chiCon: boolean): Mau
 }
 
 function TheMau({ g, rong, trongGio, onThem, onXem }: { g: MauSP; rong: number; trongGio: Map<string, number>; onThem: (s: SanPham) => void; onXem: (s: SanPham) => void }) {
+  const anhCao = Math.round(Math.min(rong - 12, 220) * 0.86);
   return (
-    <View style={[{ width: rong, backgroundColor: mau.the, borderRadius: do_.boThe, padding: 10 }, bong]}>
-      <Pressable testID={`anh-${g.khoa}`} onPress={() => onXem(g.bienThe[0])} accessibilityLabel={`Xem ${g.ten}`}>
-        <AnhSP uri={g.hinh} style={{ width: '100%' }} />
-        {g.giaSale != null ? <View style={{ position: 'absolute', left: 8, top: 8 }}><HuyHieu chu="Giảm giá" loai="hong" /></View> : null}
-        {g.ton <= 0 ? <View style={{ position: 'absolute', right: 8, top: 8 }}><HuyHieu chu="Hết" loai="xam" /></View> : null}
+    <View style={[{ width: rong, backgroundColor: mau.the, borderRadius: 26, padding: 6, paddingBottom: 10 }, bong]}>
+      <Pressable testID={`anh-${g.khoa}`} onPress={() => onXem(g.bienThe[0])} accessibilityLabel={`Xem ${g.ten}`}
+        style={({ pressed }) => ({ height: anhCao, borderRadius: 21, overflow: 'hidden', backgroundColor: mau.anhNen, transform: [{ scale: pressed ? 0.985 : 1 }] })}>
+        <AnhSP uri={g.hinh} bo={21} style={{ width: '100%', height: anhCao, aspectRatio: undefined }} />
+        {g.giaSale != null ? <Kinh style={{ position: 'absolute', left: 8, top: 8, height: 26, paddingHorizontal: 10, borderRadius: 13, justifyContent: 'center' }}>
+          <Text style={{ fontSize: 12, fontWeight: '800', color: mau.hong, fontFamily: chu.ten.fontFamily }}>Giảm giá</Text></Kinh> : null}
+        <Kinh style={{ position: 'absolute', right: 8, bottom: 8, height: 26, paddingHorizontal: 10, borderRadius: 13, justifyContent: 'center' }}>
+          <Text style={{ fontSize: 12, fontWeight: '700', color: g.ton > 0 ? mau.chu : mau.loi, fontFamily: chu.ten.fontFamily, ...chu.so }}>{g.ton > 0 ? `Còn ${g.ton}` : 'Hết hàng'}</Text></Kinh>
       </Pressable>
-      <Text numberOfLines={2} style={[chu.ten, { fontSize: 15, lineHeight: 20, marginTop: 10, minHeight: 40 }]}>{g.ten}</Text>
-      <Text numberOfLines={1} style={[chu.chuThich, { marginTop: 2 }]}>{g.khoa}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[chu.ten, chu.so, { color: g.giaSale != null ? mau.hong : mau.chu }]}>{tien(g.giaSale ?? g.gia)}</Text>
-        {g.giaSale != null ? <Text numberOfLines={1} style={[chu.chuThich, chu.so, { textDecorationLine: 'line-through' }]}>{tien(g.gia)}</Text> : null}
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
-        {g.bienThe.map((s) => {
-          const co = tachMa(s.m).co; const sl = trongGio.get(s.b) || 0; const het = s.k <= 0;
-          return (
-            <Pressable key={s.b} testID={`them-${s.m}`} accessibilityRole="button" accessibilityLabel={`Thêm ${s.m}, còn ${Math.max(0, s.k)}`}
-              onPress={() => onThem(s)}
-              style={({ pressed }) => ({ height: 36, minWidth: 52, paddingHorizontal: 10, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
-                backgroundColor: sl > 0 ? mau.nhan : het ? mau.xamNhat : mau.nhanNhat, opacity: pressed ? 0.7 : 1 })}>
-              {co ? <Text style={{ fontSize: 14, fontWeight: '700', color: sl > 0 ? '#FFF' : het ? mau.mo : mau.nhan }}>{co}</Text> : <Bieu ten="cong" co={15} sac={sl > 0 ? '#FFF' : het ? mau.mo : mau.nhan} day={2.4} />}
-              <Text style={{ fontSize: 12, color: sl > 0 ? 'rgba(255,255,255,0.85)' : mau.phu, ...chu.so }}>{sl > 0 ? `× ${sl}` : `còn ${Math.max(0, s.k)}`}</Text>
-            </Pressable>
-          );
-        })}
+      <View style={{ paddingHorizontal: 6, paddingTop: 9 }}>
+        <Text numberOfLines={1} style={[chu.ten, { fontSize: 14, lineHeight: 19 }]}>{g.ten}</Text>
+        <Text numberOfLines={1} style={[chu.chuThich, { fontSize: 12, lineHeight: 16 }]}>{g.khoa}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 3 }}>
+          <Text numberOfLines={1} style={[chu.ten, chu.so, { fontSize: 16, fontWeight: '800', color: g.giaSale != null ? mau.hong : mau.chu }]}>{tien(g.giaSale ?? g.gia)}</Text>
+          {g.giaSale != null ? <Text numberOfLines={1} style={[chu.chuThich, chu.so, { fontSize: 12, textDecorationLine: 'line-through' }]}>{tien(g.gia)}</Text> : null}
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+          {g.bienThe.map((s) => {
+            const co = tachMa(s.m).co; const sl = trongGio.get(s.b) || 0; const het = s.k <= 0;
+            return (
+              <Pressable key={s.b} testID={`them-${s.m}`} accessibilityRole="button" accessibilityLabel={`Thêm ${s.m}, còn ${Math.max(0, s.k)}`}
+                onPress={() => onThem(s)}
+                style={({ pressed }) => ({ height: 36, minWidth: 48, flexGrow: 1, paddingHorizontal: 8, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
+                  backgroundColor: sl > 0 ? mau.nhan : het ? mau.xamNhat : mau.nhanNhat, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+                <Text style={{ fontSize: 13, lineHeight: 16, fontWeight: '800', color: sl > 0 ? '#FFF' : het ? '#A4AEAF' : mau.nhan, fontFamily: chu.ten.fontFamily }}>{co || 'Thêm'}</Text>
+                <Text style={{ fontSize: 10, lineHeight: 12, fontWeight: '600', color: sl > 0 ? 'rgba(255,255,255,0.8)' : het ? '#A4AEAF' : mau.phu, ...chu.so }}>{sl > 0 ? `trong giỏ ${sl}` : `còn ${Math.max(0, s.k)}`}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -86,6 +94,7 @@ export default function BanHang() {
 
   return (
     <View style={{ flex: 1, backgroundColor: mau.nen }}>
+      <NenHao kieu="nhan" />
       <FlatList
         key={cot} data={ds} numColumns={cot} keyExtractor={(g) => g.khoa} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         columnWrapperStyle={{ gap: do_.khe, paddingHorizontal: do_.le + leNgoai }}
@@ -121,14 +130,16 @@ export default function BanHang() {
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(le.bottom, 12) + 76, alignItems: 'center' }}>
           <Pressable testID="thanh-gio" accessibilityRole="button" accessibilityLabel={`Mở giỏ hàng, ${gio.soSp} sản phẩm, ${tien(gio.kq.tongTra)}`} onPress={() => router.push('/gio-hang')}
             style={({ pressed }) => [{ width: '100%', maxWidth: 536, paddingHorizontal: 12 }, { transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
-            <View style={[{ backgroundColor: mau.chu, borderRadius: 24, paddingVertical: 12, paddingLeft: 18, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }, bong]}>
+            <View style={[{ backgroundColor: 'rgba(14,26,27,0.88)', borderRadius: 32, height: 64, paddingLeft: 20, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }, Platform.OS === 'web' ? ({ backdropFilter: 'blur(22px) saturate(160%)', boxShadow: '0 12px 30px rgba(14,26,27,0.25)' } as any) : bong]}>
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.72)', fontSize: 13, lineHeight: 18 }}>{gio.soSp} sản phẩm{gio.kq.tietKiem > 0 ? ` · ${gio.kq.ten}` : ''}</Text>
-                <Text testID="tong-gio" numberOfLines={1} style={{ color: '#FFF', fontSize: 20, lineHeight: 26, fontWeight: '700', ...chu.so }}>{tien(gio.kq.tongTra)}</Text>
+                <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12, lineHeight: 16, fontFamily: chu.ten.fontFamily }}>{gio.soSp} sản phẩm{gio.kq.tietKiem > 0 ? ` · ${gio.kq.ten}` : ''}</Text>
+                <Text testID="tong-gio" numberOfLines={1} style={{ color: '#FFF', fontSize: 19, lineHeight: 24, fontWeight: '800', fontFamily: chu.ten.fontFamily, ...chu.so }}>{tien(gio.kq.tongTra)}</Text>
               </View>
-              <View style={{ height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: mau.sang, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={{ color: '#06302F', fontSize: 16, fontWeight: '700' }}>Thanh toán</Text>
-                <Bieu ten="phai" co={16} sac="#06302F" day={2.4} />
+              <View style={[{ borderRadius: 24 }, quang]}>
+                <DaiNhan style={{ height: 48, paddingHorizontal: 20, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={{ color: '#FFF', fontSize: 15, fontWeight: '700', fontFamily: chu.ten.fontFamily }}>Thanh toán</Text>
+                  <Bieu ten="phai" co={16} sac="#FFF" day={2.6} />
+                </DaiNhan>
               </View>
             </View>
           </Pressable>

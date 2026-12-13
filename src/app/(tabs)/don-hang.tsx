@@ -7,6 +7,7 @@ import { baoLoi, goiPos, useHangCho, usePhien } from '@/lib/kho';
 import { congNgay, lucGon, ngayISO, tien } from '@/lib/dinh-dang';
 import { AnhSP, Chip, HuyHieu, ManTrong, Nut, ONhap, The, TieuDeMan, useKhung } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
+import { NenHao } from '@/ui/NenHao';
 
 interface DonDs { id: string; ma_don: string; loai: string; tao_luc: string; tong_tra: number; khach_sdt: string | null; khach_ten: string | null; trang_thai: string; odoo_trang_thai: string; so_sp: number; hinh: string | null; ck_dac_biet: number; ten_ch?: string; ma_ch?: string }
 const KY = [{ k: 'HOM_NAY', t: 'Hôm nay', n: 0 }, { k: 'BAY', t: '7 ngày', n: 6 }, { k: 'BA_MUOI', t: '30 ngày', n: 29 }];
@@ -54,6 +55,7 @@ export default function DonHang() {
   const tong = ds.filter((d) => d.trang_thai !== 'HUY').reduce((s, d) => s + Number(d.tong_tra), 0);
   return (
     <View style={{ flex: 1, backgroundColor: mau.nen }}>
+      <NenHao kieu="nhan" />
       <FlatList data={ds} keyExtractor={(d) => d.id} keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: do_.le + leNgoai, paddingBottom: le.bottom + 110, maxWidth: undefined }}
         refreshControl={<RefreshControl refreshing={tai} onRefresh={nap} tintColor={mau.nhan} />}

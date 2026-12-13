@@ -96,3 +96,26 @@ export function phanTich(cau: string, sp: SanPham[]): LenhNoi[] {
   }
   return kq;
 }
+
+// Tách câu đang nói thành từng mẩu để tô màu ngay khi nghe: mã hàng, màu, số, số điện thoại
+export type LoaiMau = 'MA' | 'MAU' | 'SO' | 'SDT' | 'THUONG';
+const TU_MAU = new Set(['den', 'trang', 'xam', 'ghi', 'vang', 'hong', 'do', 'nau', 'kem', 'cam', 'tim', 'xanh', 'reu', 'da', 'hoa', 'van', 'nhieu', 'mau']);
+export function toMauCau(cau: string): { chu: string; loai: LoaiMau }[] {
+  const ra: { chu: string; loai: LoaiMau }[] = [];
+  const tu = (cau || '').split(/\s+/).filter(Boolean);
+  for (let i = 0; i < tu.length; i++) {
+    const t = tu[i]; const k = boDau(t).replace(/[^a-z0-9]/g, '');
+    // gom các cụm số liền nhau thành số điện thoại (0903 123 456)
+    if (/^\d+$/.test(k)) {
+      let j = i; let gop = '';
+      while (j < tu.length && /^\d+$/.test(boDau(tu[j]).replace(/[^0-9]/g, '')) && /^[\d.,-]+$/.test(tu[j])) { gop += boDau(tu[j]).replace(/[^0-9]/g, ''); j++; }
+      if (gop.length >= 9) { ra.push({ chu: tu.slice(i, j).join(' '), loai: 'SDT' }); i = j - 1; continue; }
+      ra.push({ chu: t, loai: 'SO' }); continue;
+    }
+    if (/[a-z]/.test(k) && /\d/.test(k) && k.length >= 4) { ra.push({ chu: t, loai: 'MA' }); continue; }
+    if (TU_MAU.has(k)) { const sau = tu[i + 1] && /^\d+$/.test(tu[i + 1]) ? ` ${tu[++i]}` : ''; ra.push({ chu: t + sau, loai: 'MAU' }); continue; }
+    if (/^(xs|s|m|l|xl|xxl)$/.test(k) && i > 0 && /^(co|size|sai)$/.test(boDau(tu[i - 1]))) { ra.push({ chu: t, loai: 'SO' }); continue; }
+    ra.push({ chu: t, loai: 'THUONG' });
+  }
+  return ra;
+}

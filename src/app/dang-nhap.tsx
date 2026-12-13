@@ -3,8 +3,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { Redirect } from 'expo-router';
 import { baoLoi, usePhien } from '@/lib/kho';
 import { PHIEN_BAN } from '@/lib/cau-hinh';
-import { Nut, ONhap, The } from '@/ui/co-ban';
-import { chu, mau } from '@/ui/mau';
+import { DaiNhan, Nut, ONhap, The } from '@/ui/co-ban';
+import { chu, mau, quang } from '@/ui/mau';
+import { NenHao } from '@/ui/NenHao';
 
 export default function DangNhap() {
   const token = usePhien((s) => s.token); const nguoi = usePhien((s) => s.nguoi);
@@ -19,10 +20,13 @@ export default function DangNhap() {
   };
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: mau.nen }}>
+      <NenHao kieu="nhan" />
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }} keyboardShouldPersistTaps="handled">
         <View style={{ width: '100%', maxWidth: 420, alignSelf: 'center' }}>
-          <View style={{ width: 64, height: 64, borderRadius: 18, backgroundColor: mau.nhan, alignItems: 'center', justifyContent: 'center', marginBottom: 20 }}>
-            <Text style={{ color: '#FFF', fontSize: 24, fontWeight: '800', letterSpacing: 1 }}>NS</Text>
+          <View style={[{ width: 72, height: 72, borderRadius: 22, marginBottom: 22, alignSelf: 'flex-start' }, quang]}>
+            <DaiNhan style={{ width: 72, height: 72, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#FFF', fontSize: 26, fontWeight: '800', letterSpacing: 0.5 }}>NS</Text>
+            </DaiNhan>
           </View>
           <Text style={chu.tieuDeLon}>NS POS</Text>
           <Text style={[chu.phu, { marginTop: 4, marginBottom: 24 }]}>Bán hàng tại cửa hàng Nón Sơn</Text>

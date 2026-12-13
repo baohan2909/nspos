@@ -10,6 +10,7 @@ import { Bieu } from '@/ui/Bieu';
 import { ChonCuaHang } from '@/ui/ChonCuaHang';
 import { AnhSP, Chip, Dong, HuyHieu, Ke, Nut, The, TieuDeMan, useKhung } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
+import { NenHao } from '@/ui/NenHao';
 
 const KY = [{ k: 'HOM_NAY', t: 'Hôm nay', n: 0 }, { k: 'BAY', t: '7 ngày', n: 6 }, { k: 'BA_MUOI', t: '30 ngày', n: 29 }];
 function O({ nhan, lon, nho, ca, testID }: { nhan: string; lon: string; nho: string; ca?: boolean; testID?: string }) {
@@ -40,7 +41,9 @@ export default function TaiKhoan() {
   useFocusEffect(useCallback(() => { nap(); }, [nap]));
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: mau.nen }} contentContainerStyle={{ paddingHorizontal: leNgoai, paddingBottom: le.bottom + 120 }}
+    <View style={{ flex: 1, backgroundColor: mau.nen }}>
+    <NenHao kieu="nhan" />
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: leNgoai, paddingBottom: le.bottom + 120 }}
       refreshControl={<RefreshControl refreshing={tai} onRefresh={nap} tintColor={mau.nhan} />}>
       <TieuDeMan tieuDe="Tài khoản" phu={`NS POS ${PHIEN_BAN}`} />
       <View style={{ paddingHorizontal: do_.le, gap: do_.khe, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
@@ -114,5 +117,6 @@ export default function TaiKhoan() {
       </View>
       <ChonCuaHang mo={moCh} dong={() => setMoCh(false)} />
     </ScrollView>
+    </View>
   );
 }

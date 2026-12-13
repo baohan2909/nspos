@@ -11,6 +11,7 @@ import { Bieu } from '@/ui/Bieu';
 import { AnhSP, Chip, Dong, HuyHieu, Ke, ManTrong, Nut, ONhap, The, TieuDeMan, rung } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
 import type { ChiTietDon } from '../don/[id]';
+import { NenHao } from '@/ui/NenHao';
 
 export default function DoiHang() {
   const p = useLocalSearchParams<{ id: string }>(); const router = useRouter(); const le = useSafeAreaInsets();
@@ -69,6 +70,7 @@ export default function DoiHang() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: mau.nen }}>
+      <NenHao kieu="nhan" />
       <TieuDeMan tieuDe="Đổi hàng" phu={ct ? `${ct.don.ma_don} · mua ${ngayThang(ct.ngay_goc)}` : undefined} quayLai={() => router.back()} />
       {!ct ? (tai ? <ActivityIndicator color={mau.nhan} style={{ marginTop: 60 }} /> : <ManTrong bieu="doi" tieuDe="Không tìm thấy đơn" />) : (
         <>

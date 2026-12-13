@@ -7,6 +7,7 @@ import { bao, baoLoi, goiPos, usePhien } from '@/lib/kho';
 import { ngayGio, so, tien } from '@/lib/dinh-dang';
 import { AnhSP, Chip, Dong, HuyHieu, Ke, ManTrong, Nut, ONhap, The, TieuDeMan, rung } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
+import { NenHao } from '@/ui/NenHao';
 
 interface Yc {
   id: string; ma_ch: string; ten_ch: string; nguoi_gui: string; nhan_vien: string | null; gio: any; tong_truoc: number; loai: string; muc: number; so_tien: number;
@@ -117,6 +118,7 @@ export default function Duyet() {
   if (!token) return <Redirect href="/dang-nhap" />;
   return (
     <View style={{ flex: 1, backgroundColor: mau.nen }}>
+      <NenHao kieu="vang" />
       <TieuDeMan tieuDe="Duyệt chiết khấu" phu={`${cho.length} yêu cầu đang chờ · tự cập nhật 5 giây một lần`} quayLai={() => (router.canGoBack() ? router.back() : router.replace('/tai-khoan'))} />
       <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={tai} onRefresh={() => nap()} tintColor={mau.nhan} />}
         contentContainerStyle={{ paddingHorizontal: do_.le, paddingBottom: le.bottom + 32, gap: do_.khe, width: '100%', maxWidth: 720, alignSelf: 'center' }}>

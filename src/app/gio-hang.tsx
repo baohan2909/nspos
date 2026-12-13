@@ -1,5 +1,5 @@
 // Giỏ hàng và thanh toán: khuyến mãi tự áp, khách hàng, chiết khấu đặc biệt chờ duyệt, hình thức trả
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,8 +7,9 @@ import { LoiApi } from '@/lib/api';
 import { bao, baoLoi, DonViGio, dongGuiDi, goiPos, taoId, taoMaDon, tinhGio, useDanhMuc, useGio, useHangCho, usePhien } from '@/lib/kho';
 import { so, tenHinhThuc, tien } from '@/lib/dinh-dang';
 import { Bieu } from '@/ui/Bieu';
-import { AnhSP, Chip, Dong, HuyHieu, Ke, ManTrong, Nut, NutTron, ONhap, SoLuong, The, TieuDeMan, rung } from '@/ui/co-ban';
-import { chu, do_, mau } from '@/ui/mau';
+import { AnhSP, Chip, DaiNhan, Dong, HuyHieu, Ke, ManTrong, Nut, NutTron, ONhap, SoLuong, The, TieuDeMan, rung } from '@/ui/co-ban';
+import { Kinh } from '@/ui/Kinh';
+import { chu, DAI_HONG, do_, mau } from '@/ui/mau';
 
 const docTien = (s: string) => parseInt((s || '').replace(/\D/g, '') || '0', 10);
 export const nhanVai = (d: { vai: string; bu?: number; tyLe?: number }) =>
@@ -39,6 +40,7 @@ export default function GioHang() {
 
   const ckHieuLuc = ck && ck.trangThai === 'DUYET' && ck.dauGio === gio.dauGio ? Math.min(ck.soTienDuyet || 0, gio.kq.tongTra) : 0;
   const phaiTra = gio.kq.tongTra - ckHieuLuc;
+  const ngoaiCT = gio.donVi.filter((d) => d.vai === 'SALE' || d.vai === 'NGOAI').reduce((t, d) => t + d.tra, 0);
 
   // Giỏ đổi sau khi gửi/duyệt chiết khấu: phê duyệt mất hiệu lực
   useEffect(() => {
@@ -48,23 +50,11 @@ export default function GioHang() {
     }
   }, [gio.dauGio, ck]);
 
-  // Chờ phòng Camera duyệt: hỏi máy chủ 3 giây một lần, đếm thời gian
-  const ckRef = useRef(ck); ckRef.current = ck;
+  // Chờ phòng Camera duyệt: việc hỏi máy chủ do đảo trạng thái (src/ui/DaoTrangThai.tsx) làm cho mọi màn; ở đây chỉ đếm giây
   useEffect(() => {
     if (!ck || (ck.trangThai !== 'CHO' && ck.trangThai !== 'DUYET')) return;
-    const hoi = async () => {
-      const c = ckRef.current; if (!c) return;
-      try {
-        const r = await goiPos<any>('pos_ck_xem', { p_id: c.id });
-        if (r && r.trang_thai !== c.trangThai) {
-          useGio.getState().datCk({ ...c, trangThai: r.trang_thai, soTienDuyet: r.so_tien_duyet, hetHan: r.het_han, lyDoTuChoi: r.ly_do_tu_choi, tenDuyet: r.ten_duyet || r.nguoi_duyet });
-          if (r.trang_thai === 'DUYET') { rung('tot'); bao('Phòng Camera đã duyệt chiết khấu', 'tot'); }
-          if (r.trang_thai === 'TU_CHOI') { rung('loi'); bao('Yêu cầu chiết khấu bị từ chối', 'loi'); }
-        }
-      } catch { /* mất mạng tạm thời: lần sau hỏi lại */ }
-    };
-    const a = setInterval(hoi, 3000); const b = setInterval(() => setGiay((x) => x + 1), 1000);
-    return () => { clearInterval(a); clearInterval(b); };
+    const b = setInterval(() => setGiay((x) => x + 1), 1000);
+    return () => clearInterval(b);
   }, [ck?.id, ck?.trangThai]);
   const conLai = ck?.trangThai === 'DUYET' && ck.hetHan ? Math.max(0, Math.floor((new Date(ck.hetHan).getTime() - Date.now()) / 1000)) : 0;
   useEffect(() => { if (ck?.trangThai === 'DUYET' && ck.hetHan && conLai <= 0) useGio.getState().datCk({ ...ck, trangThai: 'HET_HAN' }); }, [giay]);
@@ -137,7 +127,7 @@ export default function GioHang() {
 
   const trong = gio.soSp === 0;
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: mau.nen }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: mau.nenTam }}>
       <TieuDeMan tieuDe="Giỏ hàng" phu={`${gio.soSp} sản phẩm`} quayLai={() => router.back()}
         phai={!trong ? <NutTron testID="nut-xoa-gio" bieu="xoa" nhan="Xóa cả giỏ" sac={mau.loi} nen={mau.loiNhat} onPress={() => { huyYeuCau(); useGio.getState().lamTrong(); }} /> : undefined} />
       {trong ? <ManTrong bieu="tui" tieuDe="Giỏ hàng trống" moTa="Quét mã, nói hoặc chạm sản phẩm ở màn Bán hàng để thêm."><Nut chu="Về màn Bán hàng" kieu="phu" onPress={() => router.back()} style={{ marginTop: 8 }} /></ManTrong> : (
@@ -171,35 +161,42 @@ export default function GioHang() {
               })}
             </The>
 
-            {gio.kq.tietKiem > 0 || gio.kq.goiY ? (
-              <The testID="the-km" style={{ borderWidth: 1, borderColor: mau.ke, gap: 6 }}>
-                {gio.kq.tietKiem > 0 ? (
-                  <Pressable onPress={() => setMoCach(!moCach)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: mau.hongNhat, alignItems: 'center', justifyContent: 'center' }}><Bieu ten="qua" co={20} sac={mau.hong} /></View>
+            {gio.kq.tietKiem > 0 ? (
+              <View style={[{ borderRadius: 24 }, Platform.OS === 'web' ? ({ boxShadow: '0 0 12px rgba(214,0,108,0.22)' } as any) : null]}>
+                <DaiNhan mauDai={DAI_HONG} style={{ borderRadius: 24, padding: 14, gap: 12 }}>
+                  <Pressable testID="the-km" onPress={() => setMoCach(!moCach)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}><Bieu ten="qua" co={20} sac="#FFF" day={2} /></View>
                     <View style={{ flex: 1 }}>
-                      <Text testID="ten-km" numberOfLines={2} style={[chu.ten, { fontSize: 15, lineHeight: 20 }]}>{gio.kq.ten}</Text>
-                      <Text style={[chu.chuThich, { color: mau.hong, fontWeight: '600' }]}>Khách lợi {tien(gio.kq.tietKiem)}</Text>
+                      <Text testID="ten-km" numberOfLines={2} style={{ color: '#FFF', fontSize: 15, lineHeight: 20, fontWeight: '700', fontFamily: chu.ten.fontFamily }}>{gio.kq.ten}</Text>
+                      <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 12, lineHeight: 16, fontFamily: chu.ten.fontFamily }}>{moCach ? 'Chạm để thu gọn' : 'App đã chọn cách khách trả ít nhất · chạm xem cách tính'}</Text>
                     </View>
-                    <Text style={[chu.chuThich, { color: mau.nhan, fontWeight: '600' }]}>{moCach ? 'Thu gọn' : 'Cách tính'}</Text>
+                    <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '800', fontFamily: chu.ten.fontFamily, ...chu.so }}>−{tien(gio.kq.tietKiem)}</Text>
                   </Pressable>
-                ) : null}
-                {moCach && gio.kq.tietKiem > 0 ? (
-                  <View style={{ marginTop: 6 }}>
-                    <Ke style={{ marginTop: 0 }} />
-                    {gio.kq.traA != null ? <Dong trai="Nếu giảm 20% tổng đơn" phai={tien(gio.kq.traA + gio.donVi.filter((d) => d.vai === 'SALE' || d.vai === 'NGOAI').reduce((s, d) => s + d.tra, 0))} /> : null}
-                    {gio.kq.traB != null ? <Dong trai="Nếu mua 2 tặng 1" phai={tien(gio.kq.traB + gio.donVi.filter((d) => d.vai === 'SALE' || d.vai === 'NGOAI').reduce((s, d) => s + d.tra, 0))} /> : null}
-                    <Dong trai="App chọn cách khách trả ít nhất" phai={tien(gio.kq.tongTra)} dam />
-                    {gio.donVi.filter((d) => d.vai === 'TANG').map((d) => (
-                      <Text key={d.khoa} style={[chu.chuThich, { marginTop: 4 }]}>Quà {d.sp.m}: mức tặng {tien(d.mucTang)} (trung bình 2 sản phẩm mua){(d.bu || 0) > 0 ? `, khách bù ${tien(d.bu)}` : ''}.</Text>
-                    ))}
-                  </View>
-                ) : null}
-                {gio.kq.goiY ? (
-                  <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: gio.kq.tietKiem > 0 ? 4 : 0 }}>
-                    <Bieu ten="phantram" co={18} sac={mau.nhan} /><Text testID="goi-y" style={[chu.phu, { color: mau.nhan, flex: 1 }]}>{gio.kq.goiY}</Text>
-                  </View>
-                ) : null}
-              </The>
+                  {gio.kq.traA != null && gio.kq.traB != null ? (
+                    <View style={{ flexDirection: 'row', gap: 6 }}>
+                      {[{ ten: 'Giảm 20% tổng đơn', so: gio.kq.traA + ngoaiCT, chon: gio.kq.phuongAn === 'A' }, { ten: 'Mua 2 tặng 1', so: gio.kq.traB + ngoaiCT, chon: gio.kq.phuongAn === 'B' }].map((x) => (
+                        <View key={x.ten} style={{ flex: 1, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 10, backgroundColor: x.chon ? '#FFFFFF' : 'rgba(255,255,255,0.16)' }}>
+                          <Text numberOfLines={1} style={{ fontSize: 11, lineHeight: 15, fontWeight: '600', color: x.chon ? mau.hong : 'rgba(255,255,255,0.85)', fontFamily: chu.ten.fontFamily }}>{x.ten}{x.chon ? ' · được chọn' : ''}</Text>
+                          <Text numberOfLines={1} style={{ fontSize: 14, lineHeight: 19, fontWeight: '800', color: x.chon ? mau.hong : 'rgba(255,255,255,0.8)', textDecorationLine: x.chon ? 'none' : 'line-through', fontFamily: chu.ten.fontFamily, ...chu.so }}>{tien(x.so)}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  ) : null}
+                  {moCach ? (
+                    <View style={{ gap: 4 }}>
+                      {gio.donVi.filter((d) => d.vai === 'TANG').map((d) => (
+                        <Text key={d.khoa} style={{ color: '#FFF', fontSize: 13, lineHeight: 18, fontFamily: chu.ten.fontFamily }}>Quà {d.sp.m}: mức tặng {tien(d.mucTang)} (trung bình 2 sản phẩm mua){(d.bu || 0) > 0 ? `, khách bù ${tien(d.bu)}` : ''}.</Text>
+                      ))}
+                      {gio.donVi.some((d) => d.vai === 'SALE' || d.vai === 'NGOAI') ? <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, lineHeight: 18, fontFamily: chu.ten.fontFamily }}>Hàng đang giảm giá và phụ kiện tính nguyên giá, không cộng chương trình.</Text> : null}
+                    </View>
+                  ) : null}
+                </DaiNhan>
+              </View>
+            ) : null}
+            {gio.kq.goiY ? (
+              <Kinh style={{ borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14, flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                <Bieu ten="phantram" co={18} sac={mau.nhan} day={2.2} /><Text testID="goi-y" style={[chu.phu, { color: mau.nhan, flex: 1, fontWeight: '600' }]}>{gio.kq.goiY}</Text>
+              </Kinh>
             ) : null}
 
             <The style={{ gap: 12 }}>
@@ -241,9 +238,9 @@ export default function GioHang() {
                 </View>
               ) : null}
               {ck?.trangThai === 'CHO' ? (
-                <View testID="ck-cho" style={{ backgroundColor: mau.canhNhat, borderRadius: 14, padding: 12, gap: 8 }}>
+                <View testID="ck-cho" style={{ backgroundColor: mau.vangNhat, borderRadius: 18, padding: 12, gap: 8 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <ActivityIndicator color={mau.canh} />
+                    <ActivityIndicator color={mau.vangDam} />
                     <Text style={[chu.phu, { color: mau.chu, flex: 1 }]}>Đang chờ duyệt giảm {tien(ck.soTien)} · {Math.floor(giay / 60)}:{String(giay % 60).padStart(2, '0')}</Text>
                   </View>
                   {giay >= 90 ? <Text style={chu.chuThich}>Đã quá 90 giây. Anh chị có thể gọi phòng Camera để nhắc; việc duyệt vẫn thực hiện trên app.</Text> : null}
@@ -294,17 +291,23 @@ export default function GioHang() {
             </The>
           </ScrollView>
 
-          <View style={{ backgroundColor: mau.the, borderTopWidth: 1, borderTopColor: mau.ke, paddingHorizontal: do_.le, paddingTop: 12, paddingBottom: Math.max(le.bottom, 12) }}>
-            <View style={{ width: '100%', maxWidth: 720 - do_.le * 2, alignSelf: 'center' }}>
-              <Dong trai="Giá niêm yết" phai={tien(gio.kq.tongNiemYet)} />
-              {gio.kq.tietKiem > 0 ? <Dong trai="Khuyến mãi" phai={`− ${tien(gio.kq.tietKiem)}`} sac={mau.hong} /> : null}
-              {ckHieuLuc > 0 ? <Dong trai="Chiết khấu đặc biệt" phai={`− ${tien(ckHieuLuc)}`} sac="#8A6A22" /> : null}
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 2, marginBottom: 10 }}>
-                <Text style={chu.ten}>Khách trả</Text>
-                <Text testID="phai-tra" style={chu.tongTien}>{tien(phaiTra)}</Text>
+          <View style={{ paddingHorizontal: 12, paddingBottom: Math.max(le.bottom, 12), paddingTop: 6 }}>
+            <Kinh style={{ width: '100%', maxWidth: 720, alignSelf: 'center', borderRadius: 30, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12 }}>
+              {gio.kq.tietKiem > 0 || ckHieuLuc > 0 ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 2, marginBottom: 4 }}>
+                  <Text style={[chu.chuThich, chu.so]}>Niêm yết {tien(gio.kq.tongNiemYet)}</Text>
+                  {gio.kq.tietKiem > 0 ? <Text style={[chu.chuThich, chu.so, { color: mau.hong, fontWeight: '600' }]}>Khuyến mãi −{tien(gio.kq.tietKiem)}</Text> : null}
+                  {ckHieuLuc > 0 ? <Text style={[chu.chuThich, chu.so, { color: mau.vangDam, fontWeight: '600' }]}>Chiết khấu −{tien(ckHieuLuc)}</Text> : null}
+                </View>
+              ) : null}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={chu.chuThich}>Khách trả</Text>
+                  <Text testID="phai-tra" numberOfLines={1} style={[chu.tongTien, { fontSize: 26, lineHeight: 31 }]}>{tien(phaiTra)}</Text>
+                </View>
+                <Nut testID="nut-hoan-tat" chu="Hoàn tất" bieu="tich" onPress={hoanTat} dangChay={chay} tat={ck?.trangThai === 'CHO'} />
               </View>
-              <Nut testID="nut-hoan-tat" chu="Hoàn tất đơn" bieu="tich" onPress={hoanTat} dangChay={chay} tat={ck?.trangThai === 'CHO'} />
-            </View>
+            </Kinh>
           </View>
         </>
       )}

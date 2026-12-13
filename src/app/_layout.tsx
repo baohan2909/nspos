@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useDanhMuc, useHangCho, usePhien } from '@/lib/kho';
 import { ThongBaoNoi } from '@/ui/co-ban';
+import { DaoTrangThai } from '@/ui/DaoTrangThai';
 import { mau } from '@/ui/mau';
 
 export default function Goc() {
@@ -36,6 +37,7 @@ export default function Goc() {
       ) : (
         <View style={{ flex: 1, backgroundColor: mau.nen, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={mau.nhan} /></View>
       )}
+      {sanSang ? <DaoTrangThai /> : null}
       <ThongBaoNoi />
     </SafeAreaProvider>
   );
