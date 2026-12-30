@@ -1,11 +1,12 @@
 // Đổi hàng: chọn hàng khách trả lại, chọn hàng mới, app tính lại cả đơn theo chương trình lúc mua.
 // Khách bù phần thiếu; hàng mới rẻ hơn thì không hoàn tiền.
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CAU_HINH_MAC_DINH, DonViVao, tinhKhuyenMai } from '@/lib/khuyen-mai';
-import { bao, baoLoi, goiPos, SanPham, taoId, taoMaDon, useDanhMuc, usePhien } from '@/lib/kho';
+import { bao, baoLoi, goiPos, SanPham, bienLaiMoi, taoId, useDanhMuc, usePhien, vuaXong } from '@/lib/kho';
 import { boDau, ngayThang, tenHinhThuc, tien } from '@/lib/dinh-dang';
 import { Bieu } from '@/ui/Bieu';
 import { AnhSP, Chip, Dong, HuyHieu, Ke, ManTrong, Nut, ONhap, The, TieuDeMan, rung } from '@/ui/co-ban';
@@ -53,18 +54,18 @@ export default function DoiHang() {
     if (!ct || !tinh || !maCh) return;
     if (tra.size === 0) { bao('Chọn sản phẩm khách trả lại', 'loi'); return; }
     if (moi.length === 0) { bao('Chọn sản phẩm mới cho khách', 'loi'); return; }
-    const id = taoId(); const maDon = taoMaDon(maCh, 'D');
     setChay(true);
+    const id = taoId(); const maBl = await bienLaiMoi(maCh, Date.now());
     try {
-      await goiPos('pos_doi_hang', { p_phieu: {
-        id, ma_don: maDon, ma_ch: maCh, don_goc: ct.goc, tra: [...tra], moi: tinh.dongMoi, thu_them: tinh.thu, khong_hoan: tinh.khongHoan,
+      const r = await goiPos<any>('pos_doi_hang', { p_phieu: {
+        id, ma_bien_lai: maBl, ma_ch: maCh, don_goc: ct.goc, tra: [...tra], moi: tinh.dongMoi, thu_them: tinh.thu, khong_hoan: tinh.khongHoan,
         phuong_an: tinh.kq.phuongAn, giai_thich: { ten: tinh.kq.ten, tong_sau_doi: tinh.kq.tongTra, da_tinh: tinh.daTinh },
         thanh_toan: tinh.thu > 0 ? [{ hinh_thuc: hinhThuc, so_tien: tinh.thu }] : [], may_luc: new Date().toISOString(),
       } });
       for (const s of moi) useDanhMuc.getState().doiTon(s.b, -1);
       for (const d of ct.hien_tai) if (tra.has(d.id)) useDanhMuc.getState().doiTon(d.barcode, 1);
-      rung('tot');
-      router.replace({ pathname: '/hoan-tat', params: { ma: maDon, id, tong: String(tinh.thu), thoi: '0', sp: String(moi.length), cho: '0', tk: '0', doi: '1' } });
+      rung('tot'); vuaXong.chu = `NÓN SƠN\nPhiếu đổi hàng ${r.ma_don}\nBiên lai ${r.ma_bien_lai}\nĐổi sang ${moi.map((x) => x.m).join(', ')}\nThu thêm ${tien(tinh.thu)}`;
+      router.replace({ pathname: '/hoan-tat', params: { ma: r.ma_don, bl: r.ma_bien_lai, id, tong: String(tinh.thu), thoi: '0', sp: String(moi.length), cho: '0', tk: '0', doi: '1' } });
     } catch (e) { baoLoi(e); } finally { setChay(false); }
   };
 

@@ -1,6 +1,7 @@
 // Bộ quét mã vạch trên iPhone/Android: dùng bộ nhận dạng của hệ thống qua expo-camera
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Nut } from '@/ui/co-ban';
 import { chu } from '@/ui/mau';

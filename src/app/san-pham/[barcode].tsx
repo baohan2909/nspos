@@ -1,6 +1,7 @@
 // Một sản phẩm: ảnh lớn, các màu/cỡ cùng dòng kèm tồn, cửa hàng gần còn hàng
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bao, baoLoi, goiPos, SanPham, useDanhMuc, useGio, usePhien } from '@/lib/kho';

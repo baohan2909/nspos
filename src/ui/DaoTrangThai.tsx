@@ -1,7 +1,8 @@
 // "Đảo trạng thái" kiểu iPhone: viên đen nổi trên cùng khi đang chờ phòng Camera duyệt chiết khấu.
 // Hỏi máy chủ 3 giây một lần ở mọi màn, nên nhân viên bán tiếp được mà vẫn thấy ngay khi được duyệt.
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';

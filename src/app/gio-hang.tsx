@@ -1,14 +1,17 @@
 // Giỏ hàng và thanh toán: khuyến mãi tự áp, khách hàng, chiết khấu đặc biệt chờ duyệt, hình thức trả
-import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { Redirect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoiApi } from '@/lib/api';
-import { bao, baoLoi, DonViGio, dongGuiDi, goiPos, taoId, taoMaDon, tinhGio, useDanhMuc, useGio, useHangCho, usePhien } from '@/lib/kho';
-import { so, tenHinhThuc, tien } from '@/lib/dinh-dang';
+import { bao, baoLoi, bienLaiMoi, DonViGio, dongGuiDi, goiPos, taoId, tinhGio, useDanhMuc, useGio, useHangCho, usePhien, useViTri, vuaXong } from '@/lib/kho';
+import { goiYTien, ngayGio, sdtDung, so, tenHinhThuc, tien } from '@/lib/dinh-dang';
 import { Bieu } from '@/ui/Bieu';
 import { AnhSP, Chip, DaiNhan, Dong, HuyHieu, Ke, ManTrong, Nut, NutTron, ONhap, SoLuong, The, TieuDeMan, rung } from '@/ui/co-ban';
 import { Kinh } from '@/ui/Kinh';
+import { mstDung, TheKhach } from '@/ui/TheKhach';
+import { AnhNguoi } from '@/ui/VaoBan';
 import { chu, DAI_HONG, do_, mau } from '@/ui/mau';
 
 const docTien = (s: string) => parseInt((s || '').replace(/\D/g, '') || '0', 10);
@@ -24,19 +27,19 @@ function gomTheoMa(donVi: DonViGio[]) {
 
 export default function GioHang() {
   const router = useRouter(); const le = useSafeAreaInsets();
-  const token = usePhien((s) => s.token); const maCh = usePhien((s) => s.maCh); const cauHinh = usePhien((s) => s.cauHinh);
+  const token = usePhien((s) => s.token); const maCh = usePhien((s) => s.maCh); const cauHinh = usePhien((s) => s.cauHinh); const nguoiBan = usePhien((s) => s.nguoiBan); const tenCh = usePhien((s) => s.cuaHang.find((c) => c.ma_ch === s.maCh)?.ten || '');
   const theoMa = useDanhMuc((s) => s.theoMa);
-  const dong = useGio((s) => s.dong); const khach = useGio((s) => s.khach); const ck = useGio((s) => s.ck);
+  const dong = useGio((s) => s.dong); const khach = useGio((s) => s.khach); const ck = useGio((s) => s.ck); const cuon = useRef<any>(null);
   const gio = useMemo(() => tinhGio(dong, theoMa, cauHinh.chuong_trinh, khach.thanThiet), [dong, theoMa, cauHinh, khach.thanThiet]);
   const dongGio = useMemo(() => gomTheoMa(gio.donVi), [gio.donVi]);
 
   const [moCach, setMoCach] = useState(false);
-  const [khachCu, setKhachCu] = useState<{ so_don: number; tong_mua: number } | null>(null);
   const [moCk, setMoCk] = useState(false); const [ckLoai, setCkLoai] = useState<'PT' | 'TIEN'>('PT'); const [ckMuc, setCkMuc] = useState(''); const [ckLyDo, setCkLyDo] = useState(''); const [ckGhiChu, setCkGhiChu] = useState('');
   const [guiCk, setGuiCk] = useState(false); const [giay, setGiay] = useState(0);
   const [hinhThuc, setHinhThuc] = useState(cauHinh.thanh_toan[0] || 'TIEN_MAT'); const [chia, setChia] = useState(false);
   const [phan, setPhan] = useState<Record<string, string>>({}); const [khachDua, setKhachDua] = useState('');
-  const [nhanVien, setNhanVien] = useState(''); const [chay, setChay] = useState(false);
+  const [chay, setChay] = useState(false); const [thieuKhach, setThieuKhach] = useState(false);
+  useEffect(() => { if (khach.le || sdtDung(khach.sdt)) setThieuKhach(false); }, [khach.le, khach.sdt]);
 
   const ckHieuLuc = ck && ck.trangThai === 'DUYET' && ck.dauGio === gio.dauGio ? Math.min(ck.soTienDuyet || 0, gio.kq.tongTra) : 0;
   const phaiTra = gio.kq.tongTra - ckHieuLuc;
@@ -61,18 +64,6 @@ export default function GioHang() {
 
   if (!token) return <Redirect href="/dang-nhap" />;
 
-  const traSdt = async () => {
-    const sdt = khach.sdt.replace(/\D/g, ''); setKhachCu(null);
-    if (sdt.length < 9) return;
-    try {
-      const r = await goiPos<any>('pos_khach', { p_sdt: sdt });
-      if (r && !r.moi) {
-        setKhachCu({ so_don: r.so_don, tong_mua: r.tong_mua });
-        useGio.getState().datKhach({ ten: khach.ten || r.ten || '', thanThiet: khach.thanThiet || !!r.than_thiet || r.so_don > 0 });
-      }
-    } catch { /* tra khách không chặn bán hàng */ }
-  };
-
   const guiYeuCau = async () => {
     const muc = ckLoai === 'PT' ? parseFloat(ckMuc.replace(',', '.')) : docTien(ckMuc);
     if (!muc || muc <= 0 || (ckLoai === 'PT' && muc > 100)) { bao('Nhập mức chiết khấu', 'loi'); return; }
@@ -80,7 +71,7 @@ export default function GioHang() {
     setGuiCk(true);
     try {
       const id = taoId();
-      const r = await goiPos<any>('pos_ck_gui', { p_yc: { id, ma_ch: maCh, dong: dongGuiDi(gio.donVi), loai: ckLoai, muc, ly_do: ckLyDo, ghi_chu: ckGhiChu, nhan_vien: nhanVien, khach, phuong_an: gio.kq.ten } });
+      const r = await goiPos<any>('pos_ck_gui', { p_yc: { id, ma_ch: maCh, dong: dongGuiDi(gio.donVi), loai: ckLoai, muc, ly_do: ckLyDo, ghi_chu: ckGhiChu, khach, phuong_an: gio.kq.ten } });
       useGio.getState().datCk({ id, trangThai: 'CHO', soTien: r.so_tien, soTienDuyet: null, hetHan: null, lyDoTuChoi: null, tenDuyet: null, dauGio: gio.dauGio });
       setMoCk(false); setGiay(0); bao('Đã gửi yêu cầu tới phòng Camera', 'tot');
     } catch (e) { baoLoi(e); } finally { setGuiCk(false); }
@@ -93,46 +84,64 @@ export default function GioHang() {
   const hoanTat = async () => {
     if (!maCh) { bao('Chưa chọn cửa hàng', 'loi'); return; }
     if (ck && ck.trangThai === 'CHO') { bao('Đang chờ phòng Camera duyệt chiết khấu', 'loi'); return; }
-    let thanhToan: { hinh_thuc: string; so_tien: number }[];
+    if (!khach.le && !sdtDung(khach.sdt)) { setThieuKhach(true); cuon.current?.scrollTo({ y: 0, animated: true }); rung('loi'); bao(khach.sdt ? 'Số điện thoại khách chưa đúng' : 'Nhập số điện thoại khách, hoặc chọn Khách lẻ', 'loi'); return; }
+    const hd = useGio.getState().hoaDon; const mst = hd.mst.trim();
+    if (hd.bat) {
+      const loi = !hd.ten_cty.trim() && !hd.nguoi_mua.trim() ? 'Hóa đơn cần tên công ty hoặc tên người mua' : mst && !/^(\d{10}|\d{10}-\d{3}|\d{12})$/.test(mst) ? 'Mã số thuế phải có 10 số, 10 số kèm -001, hoặc 12 số'
+        : mst && !hd.ten_cty.trim() ? 'Có mã số thuế thì phải có tên công ty' : hd.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(hd.email.trim()) ? 'Email nhận hóa đơn chưa đúng' : '';
+      if (loi) { cuon.current?.scrollTo({ y: 0, animated: true }); rung('loi'); bao(loi, 'loi'); return; }
+      if (mst && !/^\d{12}$/.test(mst) && !mstDung(mst)) bao('Mã số thuế có thể sai, nhớ kiểm tra lại với khách', 'thuong');
+    }
+    let thanhToan: { hinh_thuc: string; so_tien: number }[]; let dua: number | null = null;
     if (chia) {
       if (tongPhan !== phaiTra) { bao(`Các hình thức cộng lại phải bằng ${tien(phaiTra)}`, 'loi'); return; }
       thanhToan = cauHinh.thanh_toan.map((k) => ({ hinh_thuc: k, so_tien: docTien(phan[k] || '') })).filter((x) => x.so_tien > 0);
     } else {
       if (hinhThuc === 'TIEN_MAT' && khachDua && docTien(khachDua) < phaiTra) { bao('Tiền khách đưa chưa đủ', 'loi'); return; }
+      if (hinhThuc === 'TIEN_MAT' && khachDua) dua = docTien(khachDua);
       thanhToan = [{ hinh_thuc: hinhThuc, so_tien: phaiTra }];
     }
-    const id = taoId(); const maDon = taoMaDon(maCh);
+    setChay(true);
+    const id = taoId(); const batDau = useGio.getState().batDau; const maBl = await bienLaiMoi(maCh, batDau); const diem = useViTri.getState().diem;
     const don = {
-      id, ma_don: maDon, ma_ch: maCh, nhan_vien: nhanVien, khach: { sdt: khach.sdt, ten: khach.ten, than_thiet: khach.thanThiet },
+      id, ma_bien_lai: maBl, ma_ch: maCh, bat_dau: new Date(batDau || Date.now()).toISOString(), khach: { sdt: khach.le ? '' : khach.sdt, ten: khach.ten, than_thiet: khach.thanThiet },
       dong: dongGuiDi(gio.donVi), tong_tra: phaiTra, ck_dac_biet: ckHieuLuc, ck_id: ckHieuLuc > 0 ? ck?.id : null,
       phuong_an: gio.kq.phuongAn, giai_thich: { ten: gio.kq.ten, tra_a: gio.kq.traA, tra_b: gio.kq.traB, tiet_kiem: gio.kq.tietKiem },
-      thanh_toan: thanhToan, may_luc: new Date().toISOString(),
+      thanh_toan: thanhToan, khach_dua: dua, hoa_don: hd.bat ? { nguoi_mua: hd.nguoi_mua, ten_cty: hd.ten_cty, mst, email: hd.email, dia_chi: hd.dia_chi, ghi_chu: hd.ghi_chu } : null, may_luc: new Date().toISOString(),
     };
-    setChay(true);
-    let choGui = false;
+    let choGui = false; let maDon = '';
     try {
       const r = await goiPos<any>('pos_tao_don', { p_don: don });
       if (r && r.ok === false) { bao(r.loi || 'Không tạo được đơn', 'loi'); if (r.ma_loi === 'CK_HET_HAN' && ck) useGio.getState().datCk({ ...ck, trangThai: 'HET_HAN' }); return; }
+      maDon = r.ma_don;
     } catch (e) {
-      if (e instanceof LoiApi && e.ma === 'MAT_MANG' && ckHieuLuc === 0) {
-        useHangCho.getState().them({ khoa: id, ham: 'pos_tao_don', thamSo: { p_don: don }, maDon, tongTra: phaiTra, luc: new Date().toISOString() });
+      if (e instanceof LoiApi && e.ma === 'MAT_MANG' && ckHieuLuc === 0) {   // mất mạng: giữ đơn kèm vị trí lúc bán, tự gửi sau
+        useHangCho.getState().them({ khoa: id, ham: 'pos_tao_don', maCh, maDon: maBl, tongTra: phaiTra, luc: new Date().toISOString(),
+          thamSo: { p_don: { ...don, tre: true, nguoi_ban: nguoiBan?.ma, nhan_vien: nguoiBan?.ten, vi_tri: diem ? { lat: diem.lat, lng: diem.lng, sai_so: diem.sai_so } : null } } });
         choGui = true;
       } else { baoLoi(e); return; }
     } finally { setChay(false); }
     for (const d of dong) useDanhMuc.getState().doiTon(d.b, -d.sl);
+    vuaXong.chu = [`NÓN SƠN · ${tenCh}`, `Biên lai ${maBl}`, ...(maDon ? [`Mã đơn ${maDon}`] : []), ngayGio(new Date()), '',
+      ...dongGio.map((g) => `${g.sp.m} x${g.dv.length}: ${tien(g.dv.reduce((t, d) => t + d.tra, 0))}`), '',
+      ...(gio.kq.tietKiem + ckHieuLuc > 0 ? [`Niêm yết ${tien(gio.kq.tongNiemYet)}, được giảm ${tien(gio.kq.tietKiem + ckHieuLuc)}`] : []), `Đã thanh toán ${tien(phaiTra)}`, '', 'Giữ biên lai này để đổi hàng. Cảm ơn quý khách!'].join('\n');
     const soSp = gio.soSp;
     useGio.getState().lamTrong(); rung('tot');
-    router.replace({ pathname: '/hoan-tat', params: { ma: maDon, id, tong: String(phaiTra), thoi: String(thoi), sp: String(soSp), cho: choGui ? '1' : '0', tk: String(gio.kq.tietKiem + ckHieuLuc) } });
+    router.replace({ pathname: '/hoan-tat', params: { ma: maDon, bl: maBl, id, tong: String(phaiTra), thoi: String(thoi), dua: String(dua || 0), sp: String(soSp), cho: choGui ? '1' : '0', tk: String(gio.kq.tietKiem + ckHieuLuc) } });
   };
 
   const trong = gio.soSp === 0;
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: mau.nenTam }}>
       <TieuDeMan tieuDe="Giỏ hàng" phu={`${gio.soSp} sản phẩm`} quayLai={() => router.back()}
-        phai={!trong ? <NutTron testID="nut-xoa-gio" bieu="xoa" nhan="Xóa cả giỏ" kieu="nguy" onPress={() => { huyYeuCau(); useGio.getState().lamTrong(); }} /> : undefined} />
+        phai={!trong ? <View style={{ flexDirection: 'row', gap: 10 }}>
+          {!ck ? <NutTron testID="nut-giu-don" bieu="giu" nhan="Giữ đơn, bán khách khác" onPress={() => { useGio.getState().giuDon(); bao('Đã giữ đơn, mở lại ở màn Bán hàng', 'tot'); router.back(); }} /> : null}
+          <NutTron testID="nut-xoa-gio" bieu="xoa" nhan="Xóa cả giỏ" kieu="nguy" onPress={() => { huyYeuCau(); useGio.getState().lamTrong(); }} />
+        </View> : undefined} />
       {trong ? <ManTrong bieu="tui" tieuDe="Giỏ hàng trống" moTa="Quét mã, nói hoặc chạm sản phẩm ở màn Bán hàng để thêm."><Nut chu="Về màn Bán hàng" kieu="phu" onPress={() => router.back()} style={{ marginTop: 8 }} /></ManTrong> : (
         <>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: do_.le, paddingBottom: 24, gap: do_.khe, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+          <ScrollView ref={cuon} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: do_.le, paddingBottom: 24, gap: do_.khe, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+            <TheKhach thieu={thieuKhach} />
             <The style={{ paddingVertical: 6 }}>
               {dongGio.map((g, i) => {
                 const tra = g.dv.reduce((s, d) => s + d.tra, 0); const ny = g.dv.reduce((s, d) => s + d.gia, 0);
@@ -198,20 +207,6 @@ export default function GioHang() {
                 <Bieu ten="phantram" co={18} sac={mau.nhan} day={2.2} /><Text testID="goi-y" style={[chu.phu, { color: mau.nhan, flex: 1, fontWeight: '600' }]}>{gio.kq.goiY}</Text>
               </Kinh>
             ) : null}
-
-            <The style={{ gap: 12 }}>
-              <Text style={chu.ten}>Khách hàng</Text>
-              <ONhap testID="o-sdt" bieu="dienthoai" placeholder="Số điện thoại" keyboardType="phone-pad" value={khach.sdt} onChangeText={(t) => useGio.getState().datKhach({ sdt: t })} onEndEditing={traSdt} onBlur={traSdt} maxLength={13} />
-              <ONhap testID="o-ten-khach" bieu="nguoi" placeholder="Tên khách (không bắt buộc)" value={khach.ten} onChangeText={(t) => useGio.getState().datKhach({ ten: t })} />
-              {khachCu ? <HuyHieu chu={`Khách cũ · ${khachCu.so_don} đơn · ${tien(khachCu.tong_mua)}`} loai="vang" bieu="tich" /> : null}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={chu.noiDung}>Khách thân thiết</Text>
-                  <Text style={chu.chuThich}>Mua 1 sản phẩm giảm {Math.round(cauHinh.chuong_trinh.giam_1_than_thiet * 100)}%</Text>
-                </View>
-                <Switch testID="cong-tac-than-thiet" value={khach.thanThiet} onValueChange={(v) => useGio.getState().datKhach({ thanThiet: v })} trackColor={{ true: mau.nhan, false: '#D1D1D6' }} thumbColor="#FFF" />
-              </View>
-            </The>
 
             <The testID="the-ck" style={{ gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -282,12 +277,15 @@ export default function GioHang() {
               {!chia && hinhThuc === 'TIEN_MAT' ? (
                 <View style={{ gap: 8 }}>
                   <ONhap testID="o-khach-dua" nhan="Khách đưa" bieu="tien" keyboardType="numeric" placeholder={so(phaiTra)} value={khachDua ? so(docTien(khachDua)) : ''} onChangeText={setKhachDua} />
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {goiYTien(phaiTra).map((t, i) => <Chip key={t} testID={`dua-${t}`} chu={i === 0 ? 'Vừa đủ' : so(t)} chon={docTien(khachDua) === t} onPress={() => setKhachDua(String(t))} />)}
+                  </View>
                   {docTien(khachDua) > phaiTra ? <Dong trai="Tiền thừa trả khách" phai={tien(thoi)} dam sac={mau.tot} /> : null}
                 </View>
               ) : null}
               {!chia && hinhThuc === 'CHUYEN_KHOAN' ? <Text style={chu.chuThich}>Xác nhận tiền đã về tài khoản rồi mới bấm hoàn tất. Mã QR tự xác nhận sẽ có ở bản sau.</Text> : null}
               <Pressable onPress={() => setChia(!chia)} hitSlop={8}><Text style={[chu.chuThich, { color: mau.nhan, fontWeight: '600' }]}>{chia ? 'Chỉ dùng một hình thức' : 'Khách trả bằng nhiều hình thức'}</Text></Pressable>
-              <ONhap testID="o-nhan-vien" bieu="nguoi" placeholder="Nhân viên bán (không bắt buộc)" value={nhanVien} onChangeText={setNhanVien} />
+              {nguoiBan ? <View testID="nguoi-ban-gio" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><AnhNguoi ten={nguoiBan.ten} co={32} /><Text style={[chu.phu, { flex: 1 }]}>Người bán <Text style={{ color: mau.chu, fontWeight: '700' }}>{nguoiBan.ten}</Text></Text></View> : null}
             </The>
           </ScrollView>
 

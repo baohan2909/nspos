@@ -1,6 +1,7 @@
 // Tài khoản: người dùng, cửa hàng, báo cáo bán (có trung bình/ngày), duyệt chiết khấu, đơn chờ gửi
 import React, { useCallback, useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PHIEN_BAN } from '@/lib/cau-hinh';
@@ -11,6 +12,9 @@ import { ChonCuaHang } from '@/ui/ChonCuaHang';
 import { AnhSP, Chip, Dong, HuyHieu, Ke, Nut, The, TieuDeMan, useKhung } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
 import { NenHao } from '@/ui/NenHao';
+import { TheCa } from '@/ui/TheCa';
+import { AnhNguoi } from '@/ui/VaoBan';
+import { DoiPin } from '@/ui/DoiPin';
 
 const KY = [{ k: 'HOM_NAY', t: 'Hôm nay', n: 0 }, { k: 'BAY', t: '7 ngày', n: 6 }, { k: 'BA_MUOI', t: '30 ngày', n: 29 }];
 function O({ nhan, lon, nho, ca, testID }: { nhan: string; lon: string; nho: string; ca?: boolean; testID?: string }) {
@@ -25,7 +29,7 @@ function O({ nhan, lon, nho, ca, testID }: { nhan: string; lon: string; nho: str
 
 export default function TaiKhoan() {
   const router = useRouter(); const le = useSafeAreaInsets(); const { leNgoai } = useKhung();
-  const nguoi = usePhien((s) => s.nguoi); const maCh = usePhien((s) => s.maCh); const cuaHang = usePhien((s) => s.cuaHang);
+  const nguoi = usePhien((s) => s.nguoi); const nguoiBan = usePhien((s) => s.nguoiBan); const maCh = usePhien((s) => s.maCh); const cuaHang = usePhien((s) => s.cuaHang);
   const tenCh = cuaHang.find((c) => c.ma_ch === maCh)?.ten || 'Chưa chọn';
   const taiLuc = useDanhMuc((s) => s.taiLuc); const soSp = useDanhMuc((s) => s.sp.length); const viec = useHangCho((s) => s.viec);
   const [ky, setKy] = useState('HOM_NAY'); const [bc, setBc] = useState<any>(null); const [tai, setTai] = useState(false); const [moCh, setMoCh] = useState(false); const [soCho, setSoCho] = useState(0);
@@ -47,30 +51,42 @@ export default function TaiKhoan() {
       refreshControl={<RefreshControl refreshing={tai} onRefresh={nap} tintColor={mau.nhan} />}>
       <TieuDeMan tieuDe="Tài khoản" phu={`NS POS ${PHIEN_BAN}`} />
       <View style={{ paddingHorizontal: do_.le, gap: do_.khe, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
-        <The style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: mau.nhanNhat, alignItems: 'center', justifyContent: 'center' }}><Bieu ten="nguoi" co={26} sac={mau.nhan} /></View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text testID="ten-nguoi" numberOfLines={1} style={chu.ten}>{nguoi?.ten || ''}</Text>
-            <Text numberOfLines={1} style={chu.chuThich}>{nguoi?.ma} · {nguoi?.vai_tro === 'CH' ? 'Tài khoản cửa hàng' : nguoi?.vai_tro === 'ADMIN' ? 'Quản trị' : nguoi?.vai_tro}</Text>
-            {nguoi?.duyet_ck ? <View style={{ marginTop: 4 }}><HuyHieu chu="Được duyệt chiết khấu" loai="vang" bieu="khien" /></View> : null}
+        <The style={{ gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <AnhNguoi ten={nguoiBan?.ten || nguoi?.ten || '?'} co={52} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text testID="ten-nguoi" numberOfLines={1} style={chu.ten}>{nguoiBan?.ten || nguoi?.ten || ''}</Text>
+              <Text numberOfLines={1} style={chu.chuThich}>{nguoiBan?.ma || nguoi?.ma}{nguoi?.quan_tri ? ' · Quản trị' : nguoi?.loai === 'NV' ? ' · Tài khoản cá nhân' : ''}</Text>
+              {nguoi?.duyet_ck ? <View style={{ marginTop: 4 }}><HuyHieu chu="Được duyệt chiết khấu" loai="vang" bieu="khien" /></View> : null}
+            </View>
+            {nguoi?.loai === 'TK' && nguoi.vai_tro === 'CH' ? <Nut testID="nut-doi-nguoi" chu="Đổi người" kieu="phu" nho onPress={() => usePhien.getState().raBan()} /> : null}
           </View>
+          <Ke style={{ marginVertical: 0 }} />
+          <Pressable disabled={cuaHang.length <= 1} onPress={() => setMoCh(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ width: 52, alignItems: 'center' }}><Bieu ten="cuahang" co={24} sac={mau.nhan} /></View>
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} style={chu.ten}>{tenCh}</Text>
+              <Text numberOfLines={1} style={chu.chuThich}>{maCh || ''} · {so(soSp)} mã hàng{taiLuc ? ` · tải ${ngayGio(taiLuc)}` : ''}</Text>
+            </View>
+            {cuaHang.length > 1 ? <Bieu ten="phai" co={18} sac={mau.mo} /> : null}
+          </Pressable>
         </The>
 
-        <The onPress={cuaHang.length > 1 ? () => setMoCh(true) : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: mau.xamNhat, alignItems: 'center', justifyContent: 'center' }}><Bieu ten="cuahang" co={22} sac={mau.chu} /></View>
-          <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} style={chu.ten}>{tenCh}</Text>
-            <Text numberOfLines={1} style={chu.chuThich}>{maCh || ''} · {so(soSp)} mã hàng</Text>
-            {taiLuc ? <Text numberOfLines={1} style={chu.chuThich}>Danh mục tải lúc {ngayGio(taiLuc)}</Text> : null}
-          </View>
-          {cuaHang.length > 1 ? <Bieu ten="phai" co={18} sac={mau.mo} /> : null}
-        </The>
+        {maCh ? <TheCa /> : null}
 
         {nguoi?.duyet_ck ? (
           <The testID="the-duyet" onPress={() => router.push('/duyet')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: mau.vangNhat, alignItems: 'center', justifyContent: 'center' }}><Bieu ten="khien" co={22} sac="#8A6A22" /></View>
             <View style={{ flex: 1 }}><Text style={chu.ten}>Duyệt chiết khấu đặc biệt</Text><Text style={chu.chuThich}>Yêu cầu từ các cửa hàng gửi về phòng Camera</Text></View>
             {soCho > 0 ? <HuyHieu chu={`${soCho} đang chờ`} loai="hong" /> : null}
+            <Bieu ten="phai" co={18} sac={mau.mo} />
+          </The>
+        ) : null}
+
+        {nguoi?.quan_tri ? (
+          <The testID="the-bao-mat" onPress={() => router.push('/bao-mat')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: mau.nhanNhat, alignItems: 'center', justifyContent: 'center' }}><Bieu ten="khoa" co={22} sac={mau.nhan} /></View>
+            <View style={{ flex: 1 }}><Text style={chu.ten}>Bảo mật</Text><Text style={chu.chuThich}>Bán kính, máy bán hàng, nhân viên, cảnh báo</Text></View>
             <Bieu ten="phai" co={18} sac={mau.mo} />
           </The>
         ) : null}
@@ -112,6 +128,7 @@ export default function TaiKhoan() {
           </The>
         ) : null}
 
+        {nguoiBan && !nguoi?.quan_tri ? <DoiPin /> : null}
         <Nut testID="nut-tai-lai" chu="Tải lại danh mục và tồn kho" kieu="phu" bieu="lammoi" onPress={() => useDanhMuc.getState().tai(true).catch(baoLoi)} />
         <Nut testID="nut-dang-xuat" chu="Đăng xuất" kieu="nguy" bieu="ra" onPress={() => { usePhien.getState().dangXuat(); router.replace('/dang-nhap'); }} />
       </View>

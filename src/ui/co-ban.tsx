@@ -1,8 +1,7 @@
 // Thành phần giao diện dùng chung
 import React, { useEffect, useRef } from 'react';
-import {
-  ActivityIndicator, Animated, Platform, Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle, useWindowDimensions,
-} from 'react-native';
+import { ActivityIndicator, Animated, Platform, Pressable, StyleProp, StyleSheet, TextInputProps, TextStyle, View, ViewStyle, useWindowDimensions } from 'react-native';
+import { Text, TextInput } from '@/ui/Chu';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -168,11 +167,11 @@ export function ManTrong({ bieu = 'hop', tieuDe, moTa, children }: { bieu?: stri
   );
 }
 
-export function Dong({ trai, phai, dam, sac, style }: { trai: string; phai: string; dam?: boolean; sac?: string; style?: StyleProp<TextStyle> }) {
+export function Dong({ trai, phai, dam, sac, ma, style }: { trai: string; phai: string; dam?: boolean; sac?: string; ma?: boolean; style?: StyleProp<TextStyle> }) {   // ma: mã đơn, mã biên lai — chữ nhỏ hơn để luôn nằm một dòng
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingVertical: 5 }}>
       <Text numberOfLines={2} style={[dam ? chu.ten : chu.phu, { flex: 1 }, style]}>{trai}</Text>
-      <Text style={[dam ? chu.ten : chu.noiDung, chu.so, { flexShrink: 0, textAlign: 'right', maxWidth: '64%' }, sac ? { color: sac } : null]}>{phai}</Text>
+      <Text style={[dam ? chu.ten : chu.noiDung, chu.so, { flexShrink: 0, textAlign: 'right', maxWidth: ma ? '82%' : '64%' }, ma ? { fontSize: 15 } : null, sac ? { color: sac } : null]}>{phai}</Text>
     </View>
   );
 }

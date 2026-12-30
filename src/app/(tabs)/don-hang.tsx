@@ -1,15 +1,16 @@
 // Đơn hàng của cửa hàng + lối vào đổi hàng (tìm đơn cũ ở mọi cửa hàng theo mã đơn hoặc số điện thoại)
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, Text, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { baoLoi, goiPos, useHangCho, usePhien } from '@/lib/kho';
+import { bao, baoLoi, goiPos, useHangCho, usePhien } from '@/lib/kho';
 import { congNgay, lucGon, ngayISO, tien } from '@/lib/dinh-dang';
 import { AnhSP, Chip, HuyHieu, ManTrong, Nut, ONhap, The, TieuDeMan, useKhung } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
 import { NenHao } from '@/ui/NenHao';
 
-interface DonDs { id: string; ma_don: string; loai: string; tao_luc: string; tong_tra: number; khach_sdt: string | null; khach_ten: string | null; trang_thai: string; odoo_trang_thai: string; so_sp: number; hinh: string | null; ck_dac_biet: number; ten_ch?: string; ma_ch?: string }
+interface DonDs { id: string; ma_don: string; loai: string; tao_luc: string; tong_tra: number; khach_sdt: string | null; khach_ten: string | null; trang_thai: string; odoo_trang_thai: string; nhan_vien?: string | null; so_sp: number; hinh: string | null; ck_dac_biet: number; ten_ch?: string; ma_ch?: string }
 const KY = [{ k: 'HOM_NAY', t: 'Hôm nay', n: 0 }, { k: 'BAY', t: '7 ngày', n: 6 }, { k: 'BA_MUOI', t: '30 ngày', n: 29 }];
 
 export function TheDon({ d, onPress }: { d: DonDs; onPress: () => void }) {
@@ -19,7 +20,7 @@ export function TheDon({ d, onPress }: { d: DonDs; onPress: () => void }) {
       <View style={{ flex: 1, gap: 3 }}>
         <Text numberOfLines={1} style={[chu.ten, { fontSize: 15 }]}>{d.ma_don}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-          <Text numberOfLines={1} style={[chu.chuThich, { flex: 1 }]}>{lucGon(d.tao_luc)} · {d.so_sp} sản phẩm{d.khach_sdt ? ` · ${d.khach_sdt}` : ''}</Text>
+          <Text numberOfLines={1} style={[chu.chuThich, { flex: 1 }]}>{lucGon(d.tao_luc)} · {d.so_sp} sản phẩm{d.khach_ten || d.khach_sdt ? ` · ${d.khach_ten || d.khach_sdt}` : ''}</Text>
           <Text style={[chu.ten, chu.so, { fontSize: 15 }, d.trang_thai === 'HUY' ? { textDecorationLine: 'line-through', color: mau.mo } : null]}>{tien(d.tong_tra)}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
@@ -45,7 +46,12 @@ export default function DonHang() {
       if (che === 'DS') {
         const n = KY.find((x) => x.k === ky)?.n || 0;
         setDs(await goiPos<DonDs[]>('pos_don_ds', { p_ma_ch: maCh, p_tu: ngayISO(congNgay(-n)), p_den: ngayISO(), p_q: q.trim() || null }));
-      } else if (q.trim().length >= 4) { setDs(await goiPos<DonDs[]>('pos_don_tim', { p_q: q.trim() })); setDaTim(true); }
+      } else if (q.trim().length >= 4) {
+        const r = await goiPos<DonDs[]>('pos_don_tim', { p_q: q.trim() }); setDs(r); setDaTim(true);
+        if (!r.length && /^[A-Z]{2}\d{5}-\d{14}$/i.test(q.replace(/\s/g, ''))) {   // đơn bán trên máy tính Odoo
+          const o = await goiPos<any>('pos_don_odoo', { p_ma: q }); if (o.ok) router.push(`/don/${o.id}`); else bao(o.loi, 'loi');
+        }
+      }
       else { setDs([]); setDaTim(false); }
     } catch (e) { baoLoi(e); } finally { setTai(false); }
   }, [maCh, che, ky, q]);
@@ -66,7 +72,7 @@ export default function DonHang() {
               <Chip testID="che-ds" chu="Đơn của cửa hàng" chon={che === 'DS'} onPress={() => setChe('DS')} />
               <Chip testID="che-doi" chu="Đổi hàng" chon={che === 'DOI'} onPress={() => setChe('DOI')} />
             </View>
-            <ONhap testID="o-tim-don" bieu="tim" placeholder={che === 'DS' ? 'Lọc theo mã đơn, số điện thoại' : 'Nhập mã đơn hoặc số điện thoại khách'} value={q} onChangeText={setQ}
+            <ONhap testID="o-tim-don" bieu="tim" placeholder={che === 'DS' ? 'Lọc theo mã đơn, số điện thoại' : 'Mã biên lai hoặc số điện thoại'} value={q} onChangeText={setQ}
               autoCapitalize="characters" autoCorrect={false} returnKeyType="search" onSubmitEditing={nap} khung={{ marginHorizontal: do_.le }} />
             {che === 'DS' ? (
               <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: do_.le, paddingVertical: 12 }}>
@@ -88,7 +94,7 @@ export default function DonHang() {
         )}
         ListEmptyComponent={tai ? undefined : che === 'DS'
           ? <ManTrong bieu="hoadon" tieuDe="Chưa có đơn" moTa="Đơn bán trong khoảng thời gian đã chọn sẽ hiện ở đây." />
-          : <ManTrong bieu="doi" tieuDe={daTim ? 'Không tìm thấy đơn' : 'Đổi hàng theo đơn cũ'} moTa={daTim ? 'Kiểm tra lại mã đơn hoặc số điện thoại. Chỉ tìm được đơn đã bán qua app này.' : 'Nhập mã đơn in trên hóa đơn hoặc số điện thoại khách, từ 4 ký tự.'} />}
+          : <ManTrong bieu="doi" tieuDe={daTim ? 'Không tìm thấy đơn' : 'Đổi hàng theo đơn cũ'} moTa={daTim ? 'Kiểm tra lại mã. Đơn bán trên máy tính Odoo thì nhập đủ mã biên lai, ví dụ CH06013-26123019072106.' : 'Nhập mã biên lai in trên hóa đơn (kể cả đơn bán trên máy tính Odoo), mã đơn hoặc số điện thoại khách.'} />}
         renderItem={({ item }) => <TheDon d={item} onPress={() => router.push(`/don/${item.id}`)} />}
       />
     </View>

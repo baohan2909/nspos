@@ -2,7 +2,7 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#EEF2F1" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -17,12 +17,24 @@
     <link rel="icon" type="image/png" href="/nspos/icon-192.png" />
     <title>%WEB_TITLE%</title>
     <style id="expo-reset">
-      html, body { height: 100%; }
+      /* Không cho phóng to, thu nhỏ: chặn chụm hai ngón và chạm đúp; ô nhập từ 16px trở lên để iPhone không tự phóng */
+      html, body { height: 100%; touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      body * { touch-action: pan-x pan-y; }
+      body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      input, textarea, [data-testid="ma-xong"], [data-chon="1"] { -webkit-user-select: text; user-select: text; }
       body { overflow: hidden; margin: 0; background: #EEF2F1; -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
              font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Be Vietnam Pro", "Segoe UI", Roboto, sans-serif; }
       #root { display: flex; height: 100%; flex: 1; }
       input, textarea { font-family: inherit; }
     </style>
+    <script>
+      // iPhone bỏ qua user-scalable=no nên phải chặn thêm cử chỉ chụm; máy tính chặn Ctrl + lăn chuột và Ctrl + / -
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
+      document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+      window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+      window.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].indexOf(e.key) >= 0) e.preventDefault(); });
+    </script>
   </head>
   <body>
     <noscript>Cần bật JavaScript để chạy NS POS.</noscript>

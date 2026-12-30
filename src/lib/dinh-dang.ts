@@ -45,11 +45,22 @@ export function taoId(): string {
   }
   return s;
 }
-// Mã đơn do máy bán sinh (dùng được cả khi mất mạng): CH01002-261212-093015K7
-export function taoMaDon(maCh: string, tienTo = ''): string {
-  const d = new Date(); const chu = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const duoi = chu[Math.floor(Math.random() * chu.length)] + chu[Math.floor(Math.random() * chu.length)];
-  return `${tienTo}${maCh}-${String(d.getFullYear()).slice(2)}${hai(d.getMonth() + 1)}${hai(d.getDate())}-${hai(d.getHours())}${hai(d.getMinutes())}${hai(d.getSeconds())}${duoi}`;
+// Tham chiếu biên lai theo khuôn Odoo: CH06013-26123016401803 = cửa hàng + năm tháng ngày giờ phút giây + 2 số.
+// Máy bán tự sinh nên có cả khi mất mạng. Mã đơn (060132612305001) do máy chủ cấp để không trùng.
+export function taoBienLai(maCh: string, batDau: number | null, soThu: number): string {
+  const d = new Date(batDau || Date.now());
+  return `${maCh}-${String(d.getFullYear()).slice(2)}${hai(d.getMonth() + 1)}${hai(d.getDate())}${hai(d.getHours())}${hai(d.getMinutes())}${hai(d.getSeconds())}${hai(((soThu - 1) % 99) + 1)}`;
+}
+// Số điện thoại: bỏ dấu cách, đổi +84 thành 0. Đủ và đúng thì trả về số, chưa đúng trả null.
+export const chuanSdt = (s: string) => { let v = (s || '').replace(/\D/g, ''); if (v.startsWith('84') && v.length >= 11) v = '0' + v.slice(2); return v; };
+export const sdtDung = (s: string) => /^0(3|5|7|8|9)\d{8}$|^02\d{9}$/.test(chuanSdt(s));
+export const hienSdt = (s: string) => { const v = chuanSdt(s); return v.length <= 4 ? v : v.length <= 7 ? `${v.slice(0, 4)} ${v.slice(4)}` : `${v.slice(0, 4)} ${v.slice(4, 7)} ${v.slice(7)}`; };
+export const khoangCach = (m: number | null | undefined) => (m == null ? '' : m >= 1000 ? `${(m / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} km` : `${Math.round(m)} m`);
+// Mệnh giá gợi ý khi khách trả tiền mặt: vừa đủ rồi tới các mức tròn khách hay đưa
+export function goiYTien(tra: number): number[] {
+  const ra = new Set<number>([tra]);
+  for (const b of [50000, 100000, 200000, 500000]) ra.add(Math.ceil(tra / b) * b);
+  return [...ra].filter((x) => x >= tra && x > 0).sort((a, b) => a - b).slice(0, 5);
 }
 
 // Tên màu rút từ chính tên sản phẩm trong danh mục (ĐN1 → Đen 1, XM151 → Xám 151); mã lạ thì giữ nguyên

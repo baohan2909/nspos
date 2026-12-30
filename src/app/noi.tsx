@@ -1,6 +1,7 @@
 // Nói để lên đơn: "MC037A đen 1 số lượng 1" → app tìm đúng mã trong danh mục và thêm vào giỏ
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { Redirect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LenhNoi, phanTich, toMauCau } from '@/lib/giong-noi';

@@ -1,10 +1,11 @@
 // Chi tiết một đơn hoặc một phiếu đổi; từ đây đổi hàng hoặc hủy
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, Share, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bao, baoLoi, goiPos, usePhien } from '@/lib/kho';
-import { ngayGio, tenHinhThuc, tien } from '@/lib/dinh-dang';
+import { khoangCach, ngayGio, tenHinhThuc, tien } from '@/lib/dinh-dang';
 import { AnhSP, Dong, HuyHieu, Ke, ManTrong, Nut, ONhap, The, TieuDeMan } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
 import { nhanVai } from '../gio-hang';
@@ -26,7 +27,7 @@ export default function DonCt() {
   const p = useLocalSearchParams<{ id: string }>(); const router = useRouter(); const le = useSafeAreaInsets();
   const token = usePhien((s) => s.token); const nguoi = usePhien((s) => s.nguoi);
   const [ct, setCt] = useState<ChiTietDon | null>(null); const [tai, setTai] = useState(true);
-  const [moHuy, setMoHuy] = useState(false); const [lyDo, setLyDo] = useState(''); const [chay, setChay] = useState(false);
+  const [moHuy, setMoHuy] = useState(false); const [lyDo, setLyDo] = useState(''); const [chay, setChay] = useState(false); const [odoo, setOdoo] = useState<{ pos_order: any; pos_session: any; thieu: string[] } | null>(null);
 
   const nap = useCallback(() => {
     setTai(true);
@@ -42,23 +43,32 @@ export default function DonCt() {
     try { await goiPos('pos_don_huy', { p_id: p.id, p_ly_do: lyDo.trim() }); bao('Đã hủy', 'tot'); setMoHuy(false); setLyDo(''); nap(); }
     catch (e) { baoLoi(e); } finally { setChay(false); }
   };
+  const xemOdoo = async () => { if (odoo) { setOdoo(null); return; } try { setOdoo(await goiPos('pos_odoo_xem', { p_id: p.id })); } catch (e) { baoLoi(e); } };
+  const chepOdoo = async () => {
+    const t = JSON.stringify({ pos_session: odoo?.pos_session, pos_order: odoo?.pos_order }, null, 2);
+    try { if (Platform.OS === 'web') { await navigator.clipboard.writeText(t); bao('Đã chép, dán gửi phòng IT', 'tot'); } else await Share.share({ message: t }); } catch { /* đóng bảng chia sẻ */ }
+  };
+  const tuOdoo = d?.nguon === 'ODOO'; const hd = d?.hoa_don;
   const laDoi = d?.loai === 'DOI'; const hoanTat = d?.trang_thai === 'HOAN_TAT';
-  const duocHuy = hoanTat && (nguoi?.vai_tro === 'ADMIN' || new Date(d?.tao_luc).toDateString() === new Date().toDateString());
+  const duocHuy = hoanTat && !tuOdoo && (nguoi?.vai_tro === 'ADMIN' || new Date(d?.tao_luc).toDateString() === new Date().toDateString());
   return (
     <View style={{ flex: 1, backgroundColor: mau.nen }}>
       <NenHao kieu="nhan" />
-      <TieuDeMan tieuDe={d ? (laDoi ? 'Phiếu đổi hàng' : 'Đơn bán') : 'Đơn hàng'} phu={d ? d.ma_don : undefined} quayLai={() => (router.canGoBack() ? router.back() : router.replace('/don-hang'))} />
+      <TieuDeMan tieuDe={d ? (laDoi ? 'Phiếu đổi hàng' : tuOdoo ? 'Đơn Odoo' : 'Đơn bán') : 'Đơn hàng'} phu={d ? d.ma_don : undefined} quayLai={() => (router.canGoBack() ? router.back() : router.replace('/don-hang'))} />
       {!d ? (tai ? <ActivityIndicator color={mau.nhan} style={{ marginTop: 60 }} /> : <ManTrong bieu="hoadon" tieuDe="Không tìm thấy đơn" />) : (
         <ScrollView contentContainerStyle={{ paddingHorizontal: do_.le, paddingBottom: le.bottom + 32, gap: do_.khe, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
           <The style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
               <HuyHieu chu={hoanTat ? 'Hoàn tất' : 'Đã hủy'} loai={hoanTat ? 'tot' : 'loi'} bieu={hoanTat ? 'tich' : 'dong'} />
-              {d.odoo_trang_thai === 'XONG' ? <HuyHieu chu={`Odoo ${d.odoo_ma || ''}`} loai="nhan" /> : <HuyHieu chu="Chưa đẩy sang Odoo" loai="xam" bieu="dongho" />}
+              {tuOdoo ? <HuyHieu chu="Bán trên máy tính Odoo" loai="nhan" /> : d.odoo_trang_thai === 'XONG' ? <HuyHieu chu={`Odoo ${d.odoo_ma || ''}`} loai="nhan" /> : <HuyHieu chu="Chưa đẩy sang Odoo" loai="xam" bieu="dongho" />}
               {d.than_thiet ? <HuyHieu chu="Khách thân thiết" loai="vang" /> : null}
             </View>
+            {d.ngoai_tuyen ? <HuyHieu chu="Lập lúc mất mạng" loai="canh" bieu="mang" /> : null}
+            <View {...({ dataSet: { chon: '1' } } as any)}>{d.ma_bien_lai && d.ma_bien_lai !== d.ma_don ? <Dong ma trai="Biên lai" phai={d.ma_bien_lai} /> : null}</View>
             <Dong trai="Thời gian" phai={ngayGio(d.tao_luc)} />
-            <Dong trai="Cửa hàng" phai={`${d.ten_ch || ''} · ${d.ma_ch}`} />
-            <Dong trai="Người bán" phai={d.nhan_vien || d.nguoi_tao} />
+            <Dong trai="Cửa hàng" phai={d.ten_ch || d.ma_ch} />
+            {!tuOdoo ? <Dong trai="Người bán" phai={d.nhan_vien || d.nguoi_tao} /> : null}
+            {d.cach_m != null && nguoi?.quan_tri ? <Dong trai="Vị trí lúc bán" phai={`cách cửa hàng ${khoangCach(Number(d.cach_m))}`} /> : null}
             {d.khach_sdt ? <Dong trai="Khách hàng" phai={`${d.khach_ten ? d.khach_ten + ' · ' : ''}${d.khach_sdt}`} /> : null}
             {!hoanTat ? <Text style={[chu.phu, { color: mau.loi }]}>Hủy bởi {d.huy_nguoi}: {d.huy_ly_do}</Text> : null}
           </The>
@@ -101,8 +111,16 @@ export default function DonCt() {
                 {Number(d.khong_hoan) > 0 ? <Dong trai="Chênh lệch không hoàn" phai={tien(d.khong_hoan)} sac={mau.canh} /> : null}
               </>
             )}
-            {ct!.thanh_toan.length ? <View><Ke />{ct!.thanh_toan.map((t, i) => <Dong key={i} trai={tenHinhThuc(t.hinh_thuc)} phai={tien(t.so_tien)} />)}</View> : null}
+            {ct!.thanh_toan.length ? <View><Ke />{ct!.thanh_toan.map((t, i) => <Dong key={i} trai={tenHinhThuc(t.hinh_thuc)} phai={tien(t.so_tien)} />)}
+              {Number(d.tien_thoi) > 0 ? <><Dong trai="Khách đưa" phai={tien(d.khach_dua)} /><Dong trai="Tiền thừa trả khách" phai={tien(d.tien_thoi)} /></> : null}</View> : null}
           </The>
+
+          {hd ? (
+            <The testID="the-hoa-don" style={{ gap: 2 }}>
+              <Text style={[chu.ten, { marginBottom: 4 }]}>Thông tin xuất hóa đơn</Text>
+              {([['Người mua', hd.nguoi_mua], ['Công ty', hd.ten_cty], ['Mã số thuế', hd.mst], ['Email', hd.email], ['Địa chỉ', hd.dia_chi], ['Ghi chú', hd.ghi_chu]] as [string, string][]).filter((x) => x[1]).map((x) => <Dong key={x[0]} trai={x[0]} phai={x[1]} />)}
+            </The>
+          ) : null}
 
           {ct!.phieu_doi.length ? (
             <The style={{ gap: 4 }}>
@@ -117,6 +135,24 @@ export default function DonCt() {
                 </View>
               ))}
               <Dong trai="Tổng khách đã trả cho cả chuỗi" phai={tien(ct!.da_tra)} dam />
+            </The>
+          ) : null}
+
+          {nguoi?.quan_tri && !tuOdoo ? (
+            <The testID="the-odoo" style={{ gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={{ flex: 1 }}><Text style={chu.ten}>Dữ liệu gửi Odoo</Text><Text style={chu.chuThich}>Đúng khuôn pos.order và pos.session</Text></View>
+                <Nut testID="nut-odoo" chu={odoo ? 'Thu gọn' : 'Xem'} kieu="phu" nho onPress={xemOdoo} />
+              </View>
+              {odoo ? (
+                <>
+                  {odoo.thieu.length ? <View style={{ backgroundColor: mau.vangNhat, borderRadius: 16, padding: 12, gap: 3 }}><Text style={[chu.chuThich, { color: mau.vangDam, fontWeight: '700' }]}>Còn thiếu, cần phòng IT cấp</Text>{odoo.thieu.map((t) => <Text key={t} style={chu.chuThich}>· {t}</Text>)}</View> : null}
+                  <ScrollView nestedScrollEnabled style={{ maxHeight: 260, backgroundColor: mau.toi, borderRadius: 16 }} contentContainerStyle={{ padding: 12 }}>
+                    <Text testID="odoo-json" selectable style={{ color: '#BFE9E2', fontSize: 11, lineHeight: 16, fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, monospace' }) }}>{JSON.stringify(odoo.pos_order, null, 1)}</Text>
+                  </ScrollView>
+                  <Nut chu="Chép toàn bộ" kieu="phu" nho bieu="chiase" onPress={chepOdoo} />
+                </>
+              ) : null}
             </The>
           ) : null}
 

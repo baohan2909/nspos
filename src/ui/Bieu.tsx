@@ -34,10 +34,18 @@ const NET: Record<string, string[]> = {
   tien: ['M3 7h18v10H3z'],
   qr: ['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v6h-4v-2'],
   canhbao: ['M12 4l9 16H3L12 4zM12 10v4M12 17v.5'],
+  vitri: ['M12 21c4.5-4.6 7-8 7-11a7 7 0 1 0-14 0c0 3 2.5 6.4 7 11z'],
+  khoa: ['M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', 'M12 15v2'],
+  may: ['M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3z', 'M11 18h2'],
+  chiase: ['M12 15V4M8 7.5L12 3.5l4 4', 'M6 11H5v9h14v-9h-1'],
+  giu: ['M7 4h10v16l-5-3.5L7 20V4z'],
+  xoalui: ['M9 6h11v12H9l-6-6 6-6z', 'M12 10l4 4M16 10l-4 4'],
+  mang: ['M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0M10 16.4a3 3 0 0 1 4 0', 'M12 19.2v.3'],
+  dieuchinh: ['M4 7h9M17 7h3M4 17h3M11 17h9'],
   anh: ['M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4'],
 };
 const TRON: Record<string, [number, number, number][]> = {
-  nguoi: [[12, 8, 4]], tim: [[11, 11, 7]], dongho: [[12, 12, 9]], phantram: [[7, 7, 2], [17, 17, 2]], tien: [[12, 12, 2.5]], anh: [[9, 9, 1.5]],
+  nguoi: [[12, 8, 4]], tim: [[11, 11, 7]], dongho: [[12, 12, 9]], phantram: [[7, 7, 2], [17, 17, 2]], tien: [[12, 12, 2.5]], anh: [[9, 9, 1.5]], vitri: [[12, 10, 2.5]], dieuchinh: [[15, 7, 2], [9, 17, 2]],
 };
 export type TenBieu = keyof typeof NET;
 

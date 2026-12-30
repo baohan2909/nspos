@@ -1,6 +1,7 @@
 // Phòng Camera duyệt chiết khấu đặc biệt: thay cho việc gọi điện xin mật khẩu
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { Redirect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bao, baoLoi, goiPos, usePhien } from '@/lib/kho';

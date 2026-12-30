@@ -2,7 +2,7 @@
   "expo": {
     "name": "NS POS",
     "slug": "nspos",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "scheme": "nspos",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,7 +14,8 @@
         "NSCameraUsageDescription": "NS POS dùng camera để quét mã vạch sản phẩm.",
         "NSMicrophoneUsageDescription": "NS POS dùng micro để lên đơn bằng giọng nói.",
         "NSSpeechRecognitionUsageDescription": "NS POS chuyển lời nói thành lệnh bán hàng.",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocationWhenInUseUsageDescription": "NS POS cần vị trí để xác nhận máy đang ở cửa hàng trước khi bán."
       }
     },
     "android": {
@@ -27,7 +28,9 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
       ]
     },
     "web": {
@@ -49,7 +52,14 @@
           "cameraPermission": "NS POS dùng camera để quét mã vạch sản phẩm.",
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "NS POS cần vị trí để xác nhận máy đang ở cửa hàng trước khi bán."
+        }
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "baseUrl": "/nspos"

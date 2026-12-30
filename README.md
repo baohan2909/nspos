@@ -1,34 +1,40 @@
 # NS POS — ứng dụng bán hàng Nón Sơn
 
 Một bộ mã nguồn chạy ba nơi: **bản web** (mở bằng Safari/Chrome, thêm được vào màn hình chính), **Android** và **iPhone**.
-Phiên bản: 0.2.0 (giao diện kính lỏng kiểu iOS 27) · Expo SDK 58 · React Native 0.88 · TypeScript.
+Phiên bản: 0.3.0 (chỉ bán được tại cửa hàng, tài khoản riêng từng người, mã đơn theo Odoo) · Expo SDK 58 · React Native 0.88 · TypeScript.
 
-## Đã có trong bản 0.1.0
+## Đã có
 
 | Chức năng | Ghi chú |
 |---|---|
-| Đăng nhập | Dùng chung tài khoản của app Đề nghị hàng hóa. Tài khoản cửa hàng bị khóa vào cửa hàng của mình; quản trị chọn cửa hàng. |
+| Đăng nhập | Mã cửa hàng (dùng chung mật khẩu với app Đề nghị hàng hóa) hoặc mã nhân viên + PIN 6 số. Trên máy cửa hàng, mỗi nhân viên chọn tên mình và nhập PIN; máy nghỉ 15 phút thì hỏi lại. |
+| Khóa theo vị trí | Chỉ dùng được trong bán kính quanh cửa hàng (mức chung + mức riêng từng cửa hàng). Máy chủ tự kiểm tra ở mọi lần gọi, không chỉ ở giao diện. Máy mới tự duyệt tại cửa hàng tới số máy cho phép, vượt thì chờ quản trị. |
+| Bảo mật (quản trị) | Cảnh báo bất thường, duyệt / khóa máy từ xa, bán kính, cấp lại PIN, khóa nhân viên. |
+| Khách và hóa đơn | Số điện thoại + tên là chính, tự nhận khách cũ. Cần hóa đơn thì mở thêm mã số thuế, công ty, địa chỉ, email. |
+| Mã đơn | Đơn `06013` + năm tháng ngày + số thứ tự; biên lai `CH06013-` + thời điểm + 2 số; ca `CA` + thời điểm. |
+| Ca bán hàng | Tự mở khi có đơn đầu; khép ca bằng tiền đếm được, lệch thì phải ghi lý do. |
+| Giữ đơn | Cất giỏ của khách đang phân vân, bán cho khách sau rồi mở lại. |
 | Bán hàng | Lưới sản phẩm có ảnh, gộp theo mẫu, chạm cỡ để thêm; tìm theo mã, tên, mã vạch; lọc Mũ bảo hiểm / Nón vải / Giảm giá / Phụ kiện. |
 | Khuyến mãi tự áp | Khách thân thiết mua 1 giảm 10%; từ 2 sản phẩm giảm 20%; mua 2 tặng 1 (quà đắt hơn thì bù chênh). App tự chọn cách khách trả ít nhất và giải thích cách tính. Chuyển nguyên từ tab Chương trình của app chấm công. |
 | Quét mã | Camera quét liên tục; có ô gõ mã khi mã mờ. |
 | Nói để lên đơn | “MC037A đen 1 cỡ L số lượng 2”. Chỉ nhận mã có thật trong danh mục; còn nhiều lựa chọn thì hỏi lại. |
 | Chiết khấu đặc biệt | Cửa hàng gửi yêu cầu, phòng Camera duyệt/từ chối ngay trên app; phê duyệt gắn với đúng giỏ hàng, hết hạn sau 10 phút, dùng một lần. |
-| Đổi hàng | Tìm đơn cũ theo mã đơn hoặc số điện thoại ở mọi cửa hàng; tính lại cả đơn theo chương trình của ngày mua; rẻ hơn không hoàn tiền. |
+| Đổi hàng | Tìm đơn cũ theo mã đơn, mã biên lai (kể cả đơn bán trên máy tính Odoo) hoặc số điện thoại; tính lại cả đơn theo chương trình của ngày mua; rẻ hơn không hoàn tiền. |
 | Tồn kho | Tra tồn cửa hàng mình và các cửa hàng khác còn hàng, gần xếp trước. |
 | Mất mạng | Đơn tạo lúc mất mạng được giữ trong máy, tự gửi lại, không ghi trùng. |
 | Báo cáo | Doanh thu, số đơn, sản phẩm bán theo hôm nay / 7 ngày / 30 ngày, luôn kèm trung bình mỗi ngày. |
 
-Chưa có: đẩy đơn sang Odoo (chờ API của phòng IT, đơn đang xếp hàng chờ sẵn), thông báo đẩy, bản iPhone cài từ App Store (chờ tài khoản Apple).
+Chưa có: đẩy đơn sang Odoo (chờ địa chỉ API và các mã của phòng IT; dữ liệu đã dựng đúng khuôn pos.order / pos.session, xem trong chi tiết đơn bằng tài khoản quản trị), thông báo đẩy, bản iPhone cài từ App Store (chờ tài khoản Apple).
 
 ## Cấu trúc
 
 ```
 src/app/            các màn hình (đường dẫn = tên tệp)
   (tabs)/           Bán hàng · Đơn hàng · Tồn kho · Tài khoản
-  gio-hang  quet  noi  hoan-tat  duyet  san-pham/[barcode]  don/[id]  doi-hang/[id]
+  gio-hang  quet  noi  hoan-tat  duyet  bao-mat  san-pham/[barcode]  don/[id]  doi-hang/[id]
 src/lib/            khuyen-mai (bộ máy khuyến mãi)  giong-noi (hiểu câu nói)  kho (trạng thái)  api  dinh-dang
 src/ui/             màu, chữ, biểu tượng, thành phần dùng chung
-src/thiet-bi/       phần khác nhau giữa web và điện thoại (camera, micro)
+src/thiet-bi/       phần khác nhau giữa web và điện thoại (camera, micro, vị trí, danh tính máy)
 scripts/            kiểm tra tự động
 ```
 

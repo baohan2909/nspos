@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { FlatList, Modal, Pressable, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePhien } from '@/lib/kho';
 import { boDau } from '@/lib/dinh-dang';

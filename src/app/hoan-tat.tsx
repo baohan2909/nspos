@@ -1,18 +1,24 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Platform, Text, View } from 'react-native';
+import { Animated, Platform, Share, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tien } from '@/lib/dinh-dang';
+import { bao, vuaXong } from '@/lib/kho';
 import { Bieu } from '@/ui/Bieu';
 import { NenHao } from '@/ui/NenHao';
 import { DaiNhan, Dong, HuyHieu, Ke, Nut, The } from '@/ui/co-ban';
 import { chu, mau, quang } from '@/ui/mau';
 
 export default function HoanTat() {
-  const p = useLocalSearchParams<{ ma: string; id: string; tong: string; thoi: string; sp: string; cho: string; tk: string; doi?: string }>();
+  const p = useLocalSearchParams<{ ma: string; id: string; tong: string; thoi: string; sp: string; cho: string; tk: string; doi?: string; bl?: string; dua?: string }>();
   const router = useRouter(); const le = useSafeAreaInsets(); const a = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.spring(a, { toValue: 1, friction: 5, tension: 70, useNativeDriver: Platform.OS !== 'web' }).start(); }, [a]);
-  const choGui = p.cho === '1'; const thoi = Number(p.thoi || 0); const tk = Number(p.tk || 0);
+  const choGui = p.cho === '1'; const thoi = Number(p.thoi || 0); const tk = Number(p.tk || 0); const dua = Number(p.dua || 0);
+  const guiKhach = async () => {
+    try { if (Platform.OS === 'web' && !(navigator as any).share) { await navigator.clipboard.writeText(vuaXong.chu); bao('Đã chép biên lai, dán vào Zalo gửi khách', 'tot'); } else await Share.share({ message: vuaXong.chu }); }
+    catch { /* người dùng đóng bảng chia sẻ */ }
+  };
   return (
     <View style={{ flex: 1, backgroundColor: mau.nen }}>
       <NenHao kieu={choGui ? 'vang' : 'tot'} cao={640} />
@@ -25,18 +31,23 @@ export default function HoanTat() {
           </Animated.View>
           <Text testID="tieu-de-xong" style={[chu.tieuDe, { marginTop: 22, textAlign: 'center' }]}>{p.doi === '1' ? 'Đã đổi hàng' : 'Đã thanh toán'}</Text>
           <Text testID="tong-xong" style={[chu.tongTien, { fontSize: 44, lineHeight: 52, letterSpacing: -1.2, marginTop: 4 }]}>{tien(Number(p.tong || 0))}</Text>
-          <Text testID="ma-xong" selectable style={[chu.chuThich, chu.so, { marginTop: 4 }]}>{p.ma || ''}</Text>
           {choGui ? <View style={{ marginTop: 10 }}><HuyHieu chu="Mất mạng: đơn đã lưu tại máy, sẽ tự gửi khi có mạng" loai="canh" bieu="dongho" /></View> : null}
           <The style={{ width: '100%', marginTop: 26, paddingVertical: 8, borderRadius: 28 }}>
+            {p.ma ? <><Dong ma trai="Mã đơn" phai={p.ma} /><Ke style={{ marginVertical: 4 }} /></> : null}
+            <View testID="ma-xong"><Dong ma trai="Biên lai" phai={p.bl || ''} /></View><Ke style={{ marginVertical: 4 }} />
             <Dong trai="Số sản phẩm" phai={p.sp || '0'} />
             {tk > 0 ? <><Ke style={{ marginVertical: 4 }} /><Dong trai="Khách được lợi" phai={tien(tk)} sac={mau.hong} /></> : null}
+            {dua > 0 && thoi > 0 ? <><Ke style={{ marginVertical: 4 }} /><Dong trai="Khách đưa" phai={tien(dua)} /></> : null}
             {thoi > 0 ? <><Ke style={{ marginVertical: 4 }} /><Dong trai="Tiền thừa trả khách" phai={tien(thoi)} dam sac={mau.tot} /></> : null}
           </The>
         </View>
       </View>
       <View style={{ paddingHorizontal: 16, paddingBottom: Math.max(le.bottom, 16), gap: 10, width: '100%', maxWidth: 472, alignSelf: 'center' }}>
         <Nut testID="nut-don-moi" chu="Đơn mới" bieu="cong" onPress={() => router.dismissTo('/')} />
-        {!choGui && p.id ? <Nut testID="nut-xem-don" chu="Xem đơn vừa tạo" kieu="phu" onPress={() => router.replace(`/don/${p.id}`)} /> : null}
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {vuaXong.chu ? <Nut testID="nut-gui-khach" chu="Gửi khách" kieu="phu" bieu="chiase" onPress={guiKhach} style={{ flex: 1 }} /> : null}
+          {!choGui && p.id ? <Nut testID="nut-xem-don" chu="Xem đơn" kieu="phu" bieu="hoadon" onPress={() => router.replace(`/don/${p.id}`)} style={{ flex: 1 }} /> : null}
+        </View>
       </View>
     </View>
   );

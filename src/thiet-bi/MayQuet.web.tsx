@@ -1,6 +1,7 @@
 // Bộ quét mã vạch trên bản web: camera của trình duyệt + thư viện đọc mã ZXing (chạy được trên Safari iPhone)
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { BrowserMultiFormatReader, IScannerControls } from '@zxing/browser';
 import { BarcodeFormat, DecodeHintType } from '@zxing/library';
 import { chu } from '@/ui/mau';

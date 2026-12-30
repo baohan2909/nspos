@@ -1,6 +1,7 @@
 // Tra tồn: tìm trong toàn bộ danh mục, xem tồn tại cửa hàng mình; chạm để xem các cửa hàng gần còn hàng
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { baoLoi, goiPos, SanPham, useDanhMuc, usePhien } from '@/lib/kho';

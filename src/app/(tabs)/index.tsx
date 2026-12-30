@@ -1,16 +1,18 @@
 // Màn Bán hàng: lưới sản phẩm có ảnh, tìm kiếm, lọc ngành, chạm cỡ để thêm vào giỏ
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { FlatList, Platform, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Text } from '@/ui/Chu';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { bao, baoLoi, SanPham, tinhGio, useDanhMuc, useGio, useHangCho, usePhien } from '@/lib/kho';
-import { boDau, tachMa, tenHien, tien, xepMaTheoCo } from '@/lib/dinh-dang';
+import { bao, baoLoi, SanPham, tinhGio, useDanhMuc, useGio, useHangCho, usePhien, useViTri } from '@/lib/kho';
+import { boDau, gioPhut, hienSdt, tachMa, tenHien, tien, xepMaTheoCo } from '@/lib/dinh-dang';
 import { Bieu } from '@/ui/Bieu';
 import { ChonCuaHang } from '@/ui/ChonCuaHang';
 import { AnhSP, Chip, DaiNhan, HuyHieu, ManTrong, NutTron, ONhap, TieuDeMan, rung, useKhung } from '@/ui/co-ban';
 import { Kinh } from '@/ui/Kinh';
 import { bong, chu, do_, mau, quang } from '@/ui/mau';
 import { NenHao } from '@/ui/NenHao';
+import { VienTrangThai } from '@/ui/VienTrangThai';
 
 interface MauSP { khoa: string; ten: string; hinh: string | null; gia: number; giaSale: number | null; ton: number; bienThe: SanPham[] }
 const xepCo = (a: SanPham, b: SanPham) => xepMaTheoCo(a.m, b.m);
@@ -20,7 +22,7 @@ export function gomMau(sp: SanPham[], q: string, loc: Loc, chiCon: boolean): Mau
   const tu = boDau(q.trim()).split(/\s+/).filter(Boolean);
   const m = new Map<string, MauSP>();
   for (const s of sp) {
-    if (loc === 'SALE' ? s.gs == null : loc !== 'TAT' && s.n !== loc) continue;
+    if (!tu.length && (loc === 'SALE' ? s.gs == null : loc !== 'TAT' && s.n !== loc)) continue;   // đang tìm thì tìm mọi ngành hàng
     if (tu.length && !tu.every((t) => (s._tim || '').includes(t))) continue;
     const khoa = tachMa(s.m).mauSP;
     let g = m.get(khoa);
@@ -47,8 +49,8 @@ function TheMau({ g, rong, trongGio, onThem, onXem }: { g: MauSP; rong: number; 
           <Text style={{ fontSize: 12, fontWeight: '700', color: g.ton > 0 ? mau.chu : mau.loi, fontFamily: chu.ten.fontFamily, ...chu.so }}>{g.ton > 0 ? `Còn ${g.ton}` : 'Hết hàng'}</Text></Kinh>
       </Pressable>
       <View style={{ paddingHorizontal: 6, paddingTop: 9 }}>
-        <Text numberOfLines={1} style={[chu.ten, { fontSize: 14, lineHeight: 19 }]}>{g.ten}</Text>
-        <Text numberOfLines={1} style={[chu.chuThich, { fontSize: 12, lineHeight: 16 }]}>{g.khoa}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[chu.ten, { fontSize: 15, lineHeight: 20, fontWeight: '700' }]}>{g.khoa}</Text>
+        <Text numberOfLines={1} style={[chu.chuThich, { fontSize: 12, lineHeight: 16 }]}>{g.ten}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 3 }}>
           <Text numberOfLines={1} style={[chu.ten, chu.so, { fontSize: 16, fontWeight: '800', color: g.giaSale != null ? mau.hong : mau.chu }]}>{tien(g.giaSale ?? g.gia)}</Text>
           {g.giaSale != null ? <Text numberOfLines={1} style={[chu.chuThich, chu.so, { fontSize: 12, textDecorationLine: 'line-through' }]}>{tien(g.gia)}</Text> : null}
@@ -77,10 +79,10 @@ export default function BanHang() {
   const maCh = usePhien((s) => s.maCh); const cuaHang = usePhien((s) => s.cuaHang); const cauHinh = usePhien((s) => s.cauHinh);
   const tenCh = cuaHang.find((c) => c.ma_ch === maCh)?.ten || '';
   const sp = useDanhMuc((s) => s.sp); const theoMa = useDanhMuc((s) => s.theoMa); const dangTai = useDanhMuc((s) => s.dangTai);
-  const dong = useGio((s) => s.dong); const khach = useGio((s) => s.khach); const soCho = useHangCho((s) => s.viec.length);
+  const dong = useGio((s) => s.dong); const khach = useGio((s) => s.khach); const soCho = useHangCho((s) => s.viec.length); const giu = useGio((s) => s.giu); const duoc = useViTri((s) => s.tt === 'DUOC');
   const [q, setQ] = useState(''); const [loc, setLoc] = useState<Loc>('TAT'); const [chiCon, setChiCon] = useState(true); const [moCh, setMoCh] = useState(false);
 
-  useEffect(() => { if (maCh) useDanhMuc.getState().tai().catch(baoLoi); else if (cuaHang.length > 1) setMoCh(true); }, [maCh, cuaHang.length]);
+  useEffect(() => { if (maCh && duoc) useDanhMuc.getState().tai().catch(baoLoi); else if (!maCh && cuaHang.length > 1) setMoCh(true); }, [maCh, cuaHang.length, duoc]);
   const ds = useMemo(() => gomMau(sp, q, loc, chiCon), [sp, q, loc, chiCon]);
   const trongGio = useMemo(() => new Map(dong.map((d) => [d.b, d.sl])), [dong]);
   const gio = useMemo(() => tinhGio(dong, theoMa, cauHinh.chuong_trinh, khach.thanThiet), [dong, theoMa, cauHinh, khach.thanThiet]);
@@ -108,6 +110,20 @@ export default function BanHang() {
                 {cuaHang.length > 1 ? <NutTron testID="nut-doi-ch" bieu="cuahang" nhan="Đổi cửa hàng" onPress={() => setMoCh(true)} /> : null}
                 <NutTron testID="nut-noi" bieu="mic" nhan="Nói để lên đơn" onPress={() => router.push('/noi')} />
               </View>} />
+            <View style={{ paddingHorizontal: do_.le, marginTop: -2, marginBottom: 12 }}><VienTrangThai /></View>
+            {giu.length ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: do_.le, paddingBottom: 12 }}>
+                {giu.map((d) => (
+                  <Pressable key={d.khoa} testID="don-giu" accessibilityRole="button" accessibilityLabel="Mở đơn đang giữ" onPress={() => { useGio.getState().layDonGiu(d.khoa); router.push('/gio-hang'); }}>
+                    <Kinh style={{ borderRadius: 18, paddingVertical: 8, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 9 }}>
+                      <Bieu ten="giu" co={18} sac={mau.vangDam} day={2} />
+                      <View><Text numberOfLines={1} style={[chu.ten, { fontSize: 13, lineHeight: 17, maxWidth: 170 }]}>{d.khach.ten || (d.khach.sdt ? hienSdt(d.khach.sdt) : 'Đơn đang giữ')}</Text>
+                        <Text style={[chu.chuThich, chu.so, { fontSize: 12, lineHeight: 15 }]}>{d.dong.reduce((t, x) => t + x.sl, 0)} sản phẩm · {gioPhut(new Date(d.luc))}</Text></View>
+                    </Kinh>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            ) : null}
             <ONhap testID="o-tim" bieu="tim" placeholder="Tìm mã, tên sản phẩm" value={q} onChangeText={setQ} autoCorrect={false} autoCapitalize="none"
               khung={{ marginHorizontal: do_.le }} phai={q ? <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityLabel="Xóa tìm kiếm"><Bieu ten="dong" co={18} sac={mau.phu} /></Pressable> : null} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: do_.le, paddingVertical: 12 }}>
