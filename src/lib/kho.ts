@@ -111,7 +111,7 @@ export const usePhien = create<KhoPhien>((set, get) => ({
       // máy cửa hàng vừa khóa màn (chưa nhập PIN) thì không tự mở lại bằng dữ liệu máy chủ
       const nguoiBan: NguoiBan | null = nguoi.loai === 'NV' || nguoi.quan_tri ? r.nguoi_ban : (get().nguoiBan && r.nguoi_ban ? r.nguoi_ban : null);
       set({ nguoi, nguoiBan, cuaHang, maCh, cauHinh, banCu: soBan(cauHinh.phien_ban.toi_thieu) > soBan(PHIEN_BAN) });
-      if (nguoi.vai_tro !== 'CH') useViTri.setState({ tt: 'DUOC' });
+      if (nguoi.vai_tro !== 'CH' || !cauHinh.bao_mat.bat) useViTri.setState({ tt: 'DUOC' });
       luuPhien();
     } catch (e) {
       if (e instanceof LoiApi && e.ma === 'PHIEN_HET_HAN') { get().dangXuat(); bao(e.message, 'loi'); }
@@ -156,7 +156,7 @@ const GIO_MAT_MANG = 2 * 3600 * 1000;   // mất mạng: còn bán tiếp đư�
 let dangDoVT: Promise<TrangThaiVT> | null = null;
 export const useViTri = create<KhoViTri>((set, get) => ({
   ...VI_TRI_TRONG,
-  khoiPhuc: async () => { const l = await doc<any>('pos.vitri'); if (l && Date.now() - l.lucDuoc < 4 * 60000) set({ ...l, tt: 'DUOC' }); },
+  khoiPhuc: async () => { const l = await doc<any>('pos.vitri'); if (l) set({ ...l, tt: Date.now() - l.lucDuoc < 4 * 60000 ? 'DUOC' : 'DANG_DO' }); },
   dat: (r, vt, loi) => {
     let tt: TrangThaiVT = r.tt; const truoc = get();
     if (tt === 'CAN_VI_TRI') tt = loi?.ma === 'TU_CHOI' ? 'TU_CHOI' : loi?.ma === 'TAT' ? 'TAT' : 'YEU';

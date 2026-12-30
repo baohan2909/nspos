@@ -72,8 +72,8 @@ export function KhoaManHinh() {
   if (token && banCu) return (
     <Nen le={le}><View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: 'rgba(63,182,168,0.16)', alignItems: 'center', justifyContent: 'center' }}><Bieu ten="lammoi" co={36} sac={TEAL} day={2} /></View>
       <Text testID="tieu-de-khoa" style={[chu.tieuDe, { color: '#FFF', textAlign: 'center', marginTop: 22 }]}>Có bản mới</Text>
-      <Text style={[chu.phu, { color: 'rgba(255,255,255,0.72)', textAlign: 'center', marginTop: 8 }]}>Bản đang dùng không còn được hỗ trợ. Cập nhật để tiếp tục bán hàng.</Text>
-      <Nut chu="Cập nhật ngay" bieu="lammoi" style={{ marginTop: 26, alignSelf: 'stretch' }} onPress={() => { if (Platform.OS === 'web') { const u = new URL(window.location.href); u.searchParams.set('b', String(Date.now())); window.location.replace(u.toString()); } else Linking.openURL('https://github.com/baohan2909/nspos/actions/workflows/android.yml').catch(() => {}); }} /></Nen>
+      <Text style={[chu.phu, { color: 'rgba(255,255,255,0.72)', textAlign: 'center', marginTop: 8 }]}>{Platform.OS === 'web' ? 'Bản đang dùng không còn được hỗ trợ. Cập nhật để tiếp tục bán hàng.' : 'Bản đang cài không còn được hỗ trợ. Cài tệp mới do phòng IT gửi rồi mở lại; đơn chưa gửi vẫn được giữ.'}</Text>
+      {Platform.OS === 'web' ? <Nut chu="Cập nhật ngay" bieu="lammoi" style={{ marginTop: 26, alignSelf: 'stretch' }} onPress={() => { const u = new URL(window.location.href); u.searchParams.set('b', String(Date.now())); window.location.replace(u.toString()); }} /> : null}</Nen>
   );
   if (!token || !nguoi || nguoi.vai_tro !== 'CH' || !cauHinh.bao_mat.bat || tt === 'DUOC') return null;
   const ten = tenCh || cuaHang.find((c) => c.ma_ch === maCh)?.ten || maCh || 'cửa hàng'; const bk = banKinh || cauHinh.bao_mat.ban_kinh;
