@@ -1,14 +1,14 @@
 # NS POS — ứng dụng bán hàng Nón Sơn
 
 Một bộ mã nguồn chạy ba nơi: **bản web** (mở bằng Safari/Chrome, thêm được vào màn hình chính), **Android** và **iPhone**.
-Phiên bản: 0.3.0 (chỉ bán được tại cửa hàng, tài khoản riêng từng người, mã đơn theo Odoo) · Expo SDK 58 · React Native 0.88 · TypeScript.
+Phiên bản: 0.3.1 (chỉ bán được tại cửa hàng, tài khoản riêng từng người, mã đơn theo Odoo) · Expo SDK 58 · React Native 0.88 · TypeScript.
 
 ## Đã có
 
 | Chức năng | Ghi chú |
 |---|---|
-| Đăng nhập | Mã cửa hàng (dùng chung mật khẩu với app Đề nghị hàng hóa) hoặc mã nhân viên + PIN 6 số. Trên máy cửa hàng, mỗi nhân viên chọn tên mình và nhập PIN; máy nghỉ 15 phút thì hỏi lại. |
-| Khóa theo vị trí | Chỉ dùng được trong bán kính quanh cửa hàng (mức chung + mức riêng từng cửa hàng). Máy chủ tự kiểm tra ở mọi lần gọi, không chỉ ở giao diện. Máy mới tự duyệt tại cửa hàng tới số máy cho phép, vượt thì chờ quản trị. |
+| Đăng nhập | Mã cửa hàng (dùng chung mật khẩu với app Đề nghị hàng hóa) ; mỗi ngày đăng nhập lại một lần. Mỗi nhân viên chọn tên mình và nhập PIN 6 số. Đăng nhập riêng bằng mã nhân viên đang tắt. |
+| Khóa theo vị trí | Chỉ dùng được trong bán kính quanh cửa hàng (mức chung + mức riêng từng cửa hàng). Máy chủ tự kiểm tra ở mọi lần gọi, không chỉ ở giao diện. Mỗi cửa hàng một máy: máy đầu tiên giữ chỗ, duyệt máy mới thì máy cũ tự ngắt. |
 | Bảo mật (quản trị) | Cảnh báo bất thường, duyệt / khóa máy từ xa, bán kính, cấp lại PIN, khóa nhân viên. |
 | Khách và hóa đơn | Số điện thoại + tên là chính, tự nhận khách cũ. Cần hóa đơn thì mở thêm mã số thuế, công ty, địa chỉ, email. |
 | Mã đơn | Đơn `06013` + năm tháng ngày + số thứ tự; biên lai `CH06013-` + thời điểm + 2 số; ca `CA` + thời điểm. |

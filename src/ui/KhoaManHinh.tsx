@@ -59,7 +59,7 @@ function noiDung(tt: TrangThaiVT, tenCh: string, bk: number, saiSo: number | nul
     case 'TAT': return { t: 'Máy đang tắt định vị', m: 'Bật Dịch vụ định vị (GPS) trong cài đặt của máy rồi kiểm tra lại.' };
     case 'GIA_LAP': return { t: 'Phát hiện vị trí giả', m: 'Máy đang dùng phần mềm thay đổi vị trí. Tắt phần mềm đó rồi kiểm tra lại. Hệ thống đã ghi nhận.' };
     case 'CHUA_TOA_DO': return { t: 'Chưa có điểm bán', m: `${tenCh} chưa được đặt vị trí trên hệ thống. Nhờ quản trị đặt điểm bán trong mục Bảo mật.` };
-    case 'CHO_DUYET': return { t: 'Máy đang chờ duyệt', m: 'Tài khoản đã dùng đủ số máy cho phép. Quản trị duyệt xong là máy tự mở, không cần đăng nhập lại.' };
+    case 'CHO_DUYET': return { t: 'Đã dùng trên máy khác', m: `Mỗi cửa hàng chỉ dùng một máy, tài khoản này đang gắn với máy khác. Muốn chuyển sang máy này, nhờ quản trị duyệt; duyệt xong máy này tự mở và máy cũ tự ngắt.` };
     case 'MAT_MANG': return { t: 'Chưa có mạng', m: 'Cần mạng để xác nhận vị trí lần đầu trong ngày. Kiểm tra Wi-Fi hoặc 4G rồi kiểm tra lại.' };
     default: return { t: 'Đang xác nhận vị trí', m: `Kiểm tra máy đang ở ${tenCh}.` };
   }

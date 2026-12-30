@@ -114,18 +114,18 @@ export default function BaoMat() {
 
         {r && muc === 'THIET_BI' && !q ? (
           <The style={{ gap: 10, padding: 14 }}>
-            <Text style={chu.ten}>Số máy tự duyệt mỗi cửa hàng</Text>
+            <Text style={chu.ten}>Số máy mỗi cửa hàng</Text>
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              {[0, 1, 2, 3, 5].map((n) => <Chip key={n} testID={`so-may-${n}`} chu={String(n)} chon={bm.thiet_bi_ch === n} onPress={async () => { await ghi('CAU_HINH', { thiet_bi_ch: n }, 'may', n ? `Tự duyệt ${n} máy đầu tiên tại cửa hàng` : 'Mọi máy mới đều phải chờ duyệt'); usePhien.getState().napKhoiDong().catch(() => {}); }} />)}
+              {[1, 2, 3, 0].map((n) => <Chip key={n} testID={`so-may-${n}`} chu={n ? String(n) : 'Chờ duyệt hết'} chon={bm.thiet_bi_ch === n} onPress={async () => { await ghi('CAU_HINH', { thiet_bi_ch: n }, 'may', n ? `Mỗi cửa hàng dùng ${n} máy` : 'Mọi máy mới đều phải chờ duyệt'); usePhien.getState().napKhoiDong().catch(() => {}); }} />)}
             </View>
-            <Text style={chu.chuThich}>Máy đăng nhập ngay tại cửa hàng được tự duyệt tới số này. Triển khai xong thì để 0: mọi máy mới đều phải chờ duyệt.</Text>
+            <Text style={chu.chuThich}>Máy đầu tiên đăng nhập tại cửa hàng được giữ chỗ, máy khác bị chặn. Duyệt máy mới thì máy cũ tự ngắt. Mất máy thì khóa máy cũ, máy mới tự vào được.</Text>
           </The>
         ) : null}
         {r && muc === 'THIET_BI' ? (ds.length ? ds.map((x) => { const k = x.id + x.tai_khoan; return (
           <The key={k} testID={`tb-${x.tai_khoan}`} style={{ gap: 10, padding: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: x.trang_thai === 'KHOA' ? mau.loiNhat : x.trang_thai === 'CHO' ? mau.vangNhat : mau.nhanNhat, alignItems: 'center', justifyContent: 'center' }}><Bieu ten="may" co={20} sac={x.trang_thai === 'KHOA' ? mau.loi : x.trang_thai === 'CHO' ? mau.vangDam : mau.nhan} /></View>
-              <View style={{ flex: 1 }}><Text numberOfLines={1} style={[chu.ten, { fontSize: 15 }]}>{x.ten || 'Máy'}</Text><Text numberOfLines={1} style={chu.chuThich}>{x.ten_tk || x.tai_khoan} · {x.tai_khoan}</Text>{x.lan_cuoi ? <Text numberOfLines={1} style={chu.chuThich}>Dùng lúc {lucGon(x.lan_cuoi)}</Text> : null}</View>
+              <View style={{ flex: 1 }}><Text numberOfLines={1} style={[chu.ten, { fontSize: 15 }]}>{x.ten || 'Máy'}</Text><Text numberOfLines={1} style={chu.chuThich}>{x.tai_khoan}{x.ten_tk ? ` · ${x.ten_tk}` : ''}</Text>{x.lan_cuoi ? <Text numberOfLines={1} style={chu.chuThich}>Dùng lúc {lucGon(x.lan_cuoi)}</Text> : null}</View>
               <HuyHieu chu={x.trang_thai === 'CHO' ? 'Chờ duyệt' : x.trang_thai === 'KHOA' ? 'Đã khóa' : x.mien_vi_tri ? 'Miễn vị trí' : 'Đang dùng'} loai={x.trang_thai === 'CHO' ? 'vang' : x.trang_thai === 'KHOA' ? 'loi' : 'tot'} />
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>

@@ -2,7 +2,7 @@
   "expo": {
     "name": "NS POS",
     "slug": "nspos",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "scheme": "nspos",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

@@ -4,7 +4,7 @@ import { ErrorBoundaryProps, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { bao, useDanhMuc, useHangCho, usePhien, useViTri } from '@/lib/kho';
+import { bao, quaNgay, useDanhMuc, useHangCho, usePhien, useViTri } from '@/lib/kho';
 import { ManTrong, Nut, ThongBaoNoi } from '@/ui/co-ban';
 import { DaoTrangThai } from '@/ui/DaoTrangThai';
 import { KhoaManHinh } from '@/ui/KhoaManHinh';
@@ -33,12 +33,12 @@ function useNhipViTri() {
   }, [token, vaiTro, bat]);
 }
 
-// Máy dùng chung để yên quá lâu: khóa lại, hỏi PIN. Giỏ hàng vẫn giữ.
+// Máy dùng chung để yên quá lâu (nếu quản trị đặt số phút, mặc định tắt): khóa lại, hỏi PIN. Giỏ hàng vẫn giữ.
 function useTuKhoa() {
   const cham = useRef(Date.now()); const ghiLuc = useRef(0);
   const danhDau = () => { cham.current = Date.now(); if (cham.current - ghiLuc.current > 20000) { ghiLuc.current = cham.current; AsyncStorage.setItem('pos.cham', JSON.stringify(cham.current)).catch(() => {}); } };
   useEffect(() => {
-    const xem = () => { const p = usePhien.getState(); if (!p.token || p.nguoi?.loai !== 'TK' || p.nguoi.vai_tro !== 'CH' || !p.nguoiBan) { cham.current = Math.max(cham.current, Date.now() - 1000); return; } if (Date.now() - cham.current > p.cauHinh.bao_mat.nghi_phut * 60000) { p.raBan(); bao('Máy nghỉ lâu, nhập PIN để bán tiếp'); } };
+    const xem = () => { const p = usePhien.getState(); if (!p.token || p.nguoi?.loai !== 'TK' || p.nguoi.vai_tro !== 'CH' || !p.nguoiBan) { cham.current = Math.max(cham.current, Date.now() - 1000); return; } const phut = p.cauHinh.bao_mat.nghi_phut; if (phut > 0 && Date.now() - cham.current > phut * 60000) { p.raBan(); bao('Máy nghỉ lâu, nhập PIN để bán tiếp'); } };
     const hen = setInterval(xem, 15000); const dk = AppState.addEventListener('change', (t) => { if (t === 'active') xem(); });
     if (Platform.OS === 'web') { window.addEventListener('pointerdown', danhDau, true); window.addEventListener('keydown', danhDau, true); }
     return () => { clearInterval(hen); dk.remove(); if (Platform.OS === 'web') { window.removeEventListener('pointerdown', danhDau, true); window.removeEventListener('keydown', danhDau, true); } };
@@ -54,7 +54,9 @@ export default function Goc() {
   useEffect(() => { if (sanSang && token && maCh && duoc) useDanhMuc.getState().tai().catch(() => {}); }, [sanSang, token, maCh, duoc]);
   // gửi lại đơn chờ mỗi khi app được mở lại và định kỳ 30 giây
   useEffect(() => {
-    const gui = () => { if (usePhien.getState().token) useHangCho.getState().guiHet().catch(() => {}); };
+    const gui = () => {
+      if (quaNgay()) { usePhien.getState().dangXuat(); bao('Sang ngày mới, hãy đăng nhập lại'); return; }
+      if (usePhien.getState().token) useHangCho.getState().guiHet().catch(() => {}); };
     const dk = AppState.addEventListener('change', (t) => { if (t === 'active') gui(); });
     const hen = setInterval(gui, 30000);
     return () => { dk.remove(); clearInterval(hen); };

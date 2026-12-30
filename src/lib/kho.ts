@@ -34,7 +34,7 @@ export interface CauHinh {
 const CAU_HINH_GOC: CauHinh = {
   chuong_trinh: CAU_HINH_MAC_DINH, thanh_toan: ['TIEN_MAT', 'CHUYEN_KHOAN', 'THE'],
   chiet_khau: { het_han_phut: 10, ly_do: ['Lý do khác'] }, doi_hang: { han_ngay: null }, phien_ban: { toi_thieu: '0.1.0' },
-  bao_mat: { bat: true, ban_kinh: 200, hieu_luc_phut: 5, nghi_phut: 15, thiet_bi_ch: 3, thiet_bi_nv: 1 },
+  bao_mat: { bat: true, ban_kinh: 200, hieu_luc_phut: 5, nghi_phut: 0, thiet_bi_ch: 1, thiet_bi_nv: 1 },
 };
 const soBan = (v: string) => v.split('.').reduce((t, x) => t * 1000 + (parseInt(x, 10) || 0), 0);
 
@@ -67,15 +67,21 @@ interface KhoPhien {
   chonCh: (ma: string) => void;
   dangXuat: () => void;
 }
-const luuPhien = () => { const s = usePhien.getState(); if (s.token) ghi('pos.phien', { token: s.token, maCh: s.maCh, nguoi: s.nguoi, nguoiBan: s.nguoiBan, cauHinh: s.cauHinh, cuaHang: s.cuaHang }); };
+// Phiên chỉ dùng trong ngày: qua 0 giờ thì đăng nhập lại (máy chủ cũng tự cắt lúc 0 giờ)
+const homNay = () => new Date().toDateString();
+let ngayPhien = '';
+export const quaNgay = () => !!usePhien.getState().token && !!ngayPhien && ngayPhien !== homNay();
+export const maDaDung = () => doc<string>('pos.ma');
+const luuPhien = () => { const s = usePhien.getState(); if (s.token) ghi('pos.phien', { ngay: homNay(), token: s.token, maCh: s.maCh, nguoi: s.nguoi, nguoiBan: s.nguoiBan, cauHinh: s.cauHinh, cuaHang: s.cuaHang }); };
 const doiDanhMuc = () => useDanhMuc.setState({ sp: [], theoMa: new Map(), taiLuc: null, tonLuc: null, maCh: null });
 export const usePhien = create<KhoPhien>((set, get) => ({
   sanSang: false, token: null, nguoi: null, nguoiBan: null, cauHinh: CAU_HINH_GOC, cuaHang: [], maCh: null, banCu: false,
   khoiPhuc: async () => {
-    const luu = await doc<{ token: string; maCh: string | null; nguoi: Nguoi; nguoiBan?: NguoiBan | null; cauHinh: CauHinh; cuaHang: CuaHang[] }>('pos.phien');
-    if (luu?.token && luu.nguoi?.loai) {
+    const luu = await doc<{ ngay?: string; token: string; maCh: string | null; nguoi: Nguoi; nguoiBan?: NguoiBan | null; cauHinh: CauHinh; cuaHang: CuaHang[] }>('pos.phien');
+    if (luu?.token && luu.nguoi?.loai && luu.ngay === homNay()) {
+      ngayPhien = luu.ngay;
       const cham = (await doc<number>('pos.cham')) || 0;
-      const nghi = Date.now() - cham > ((luu.cauHinh?.bao_mat?.nghi_phut || 15) * 60000);
+      const phut = luu.cauHinh?.bao_mat?.nghi_phut || 0; const nghi = phut > 0 && Date.now() - cham > phut * 60000;
       const giuNguoi = luu.nguoi.loai === 'NV' || luu.nguoi.quan_tri || !nghi;
       set({ token: luu.token, maCh: luu.maCh, nguoi: luu.nguoi, nguoiBan: giuNguoi ? luu.nguoiBan || null : null, cauHinh: { ...CAU_HINH_GOC, ...(luu.cauHinh || {}) }, cuaHang: luu.cuaHang || [] });
       if (!giuNguoi) goi('pos_nguoi_ban_ra', { p_token: luu.token }).catch(() => {});
@@ -92,7 +98,7 @@ export const usePhien = create<KhoPhien>((set, get) => ({
     try { vt = await layViTri(); } catch (e) { loi = e instanceof LoiViTri ? e : null; }
     const r = await goi<any>('pos_dang_nhap', { p_ma: ma.trim().toUpperCase(), p_mk: mk, p_tb: may, p_vt: goiViTri(vt) });
     if (!r?.ok) throw new LoiApi(r?.ma_loi || 'SAI_MK', r?.loi || 'Sai mã đăng nhập hoặc mật khẩu');
-    ghi('pos.cham', Date.now());
+    ghi('pos.cham', Date.now()); ngayPhien = homNay(); ghi('pos.ma', ma.trim().toUpperCase());
     useViTri.getState().dat(r.vi_tri, vt, loi);
     set({ token: r.token, nguoiBan: null });
     await get().napKhoiDong();
