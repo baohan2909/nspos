@@ -106,7 +106,7 @@ export function VaoBan() {
           )}
           {khac ? (
             <View style={{ marginTop: 16, gap: 10 }}>
-              <ONhap testID="o-ma-nv" nhan="Mã nhân viên" bieu="nguoi" placeholder="Ví dụ NS01424" value={maKhac} onChangeText={setMaKhac} autoCapitalize="characters" autoCorrect={false} autoFocus />
+              <ONhap testID="o-ma-nv" nhan="Mã nhân viên" bieu="nguoi" placeholder="Ví dụ NS01234" value={maKhac} onChangeText={setMaKhac} autoCapitalize="characters" autoCorrect={false} autoFocus />
               <Nut testID="nut-nv-khac-tiep" chu="Tiếp tục" tat={!/^(NS|CTV)\d{4,5}$/i.test(maKhac.trim())} onPress={() => mo({ ma: maKhac.trim().toUpperCase(), ten: maKhac.trim().toUpperCase(), chuc_vu: null, anh: null, trong_ca: false, co_pin: true })} />
             </View>
           ) : <Nut testID="nut-nv-khac" chu="Nhân viên khác" kieu="phu" bieu="cong" style={{ marginTop: 18 }} onPress={() => setKhac(true)} />}

@@ -34,7 +34,7 @@ export default function DangNhap() {
           <Text style={[chu.phu, { marginTop: 4, marginBottom: 24 }]}>Bán hàng tại cửa hàng Nón Sơn</Text>
           <The style={{ gap: 14 }}>
             <ONhap testID="o-ma" nhan="Mã đăng nhập" bieu="cuahang" value={ma} onChangeText={setMa} autoCapitalize="characters" autoCorrect={false}
-              placeholder="CH06013 hoặc NS01424" returnKeyType="next" />
+              placeholder="CH06013 hoặc NS01234" returnKeyType="next" />
             <ONhap testID="o-mk" nhan={/^(NS|CTV)\d/i.test(ma.trim()) ? 'Mã PIN hoặc mật khẩu' : 'Mật khẩu'} bieu="khoa" value={mk} onChangeText={setMk} secureTextEntry placeholder="••••••" returnKeyType="go" onSubmitEditing={vao} />
             {loi ? <Text testID="loi-dang-nhap" style={[chu.chuThich, { color: mau.loi }]}>{loi}</Text> : null}
             <Nut testID="nut-dang-nhap" chu="Đăng nhập" onPress={vao} dangChay={chay} style={{ marginTop: 4 }} />

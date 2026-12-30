@@ -94,7 +94,7 @@ export default function DonHang() {
         )}
         ListEmptyComponent={tai ? undefined : che === 'DS'
           ? <ManTrong bieu="hoadon" tieuDe="Chưa có đơn" moTa="Đơn bán trong khoảng thời gian đã chọn sẽ hiện ở đây." />
-          : <ManTrong bieu="doi" tieuDe={daTim ? 'Không tìm thấy đơn' : 'Đổi hàng theo đơn cũ'} moTa={daTim ? 'Kiểm tra lại mã. Đơn bán trên máy tính Odoo thì nhập đủ mã biên lai, ví dụ CH06013-26123019072106.' : 'Nhập mã biên lai in trên hóa đơn (kể cả đơn bán trên máy tính Odoo), mã đơn hoặc số điện thoại khách.'} />}
+          : <ManTrong bieu="doi" tieuDe={daTim ? 'Không tìm thấy đơn' : 'Đổi hàng theo đơn cũ'} moTa={daTim ? 'Kiểm tra lại mã. Đơn bán trên máy tính Odoo thì nhập đủ mã biên lai, ví dụ CH06013-26123016401803.' : 'Nhập mã biên lai in trên hóa đơn (kể cả đơn bán trên máy tính Odoo), mã đơn hoặc số điện thoại khách.'} />}
         renderItem={({ item }) => <TheDon d={item} onPress={() => router.push(`/don/${item.id}`)} />}
       />
     </View>
