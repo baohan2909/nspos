@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { goi, LoiApi } from './api';
 import { CAU_HINH_MAC_DINH, CauHinhKM, DonViRa, DonViVao, KetQuaKM, tinhKhuyenMai } from './khuyen-mai';
 import { boDau, tachMa, taoBienLai, taoId } from './dinh-dang';
+import type { DanhXung } from './giong-noi';
 import { PHIEN_BAN } from './cau-hinh';
 import { layMay } from '../thiet-bi/may';
 import { layViTri, LoiViTri, ViTri } from '../thiet-bi/vi-tri';
@@ -150,7 +151,7 @@ interface KhoViTri {
   tt: TrangThaiVT; cachM: number | null; banKinh: number | null; saiSo: number | null; tenCh: string | null; lucDuoc: number; lucDo: number; diem: ViTri | null; dangDo: boolean;
   khoiPhuc: () => Promise<void>;
   dat: (r: any, vt: ViTri | null, loi: LoiViTri | null) => TrangThaiVT;
-  do: () => Promise<TrangThaiVT>;
+  do: (moi?: boolean) => Promise<TrangThaiVT>;
 }
 const VI_TRI_TRONG = { tt: 'DANG_DO' as TrangThaiVT, cachM: null, banKinh: null, saiSo: null, tenCh: null, lucDuoc: 0, lucDo: 0, diem: null, dangDo: false };
 const goiViTri = (v: ViTri | null) => (v ? { lat: v.lat, lng: v.lng, sai_so: v.sai_so, gia_lap: v.gia_lap, tuoi: Math.max(0, Math.round((Date.now() - v.luc) / 1000)) } : null);
@@ -172,13 +173,13 @@ export const useViTri = create<KhoViTri>((set, get) => ({
     if (tt === 'DUOC') { const s = get(); ghi('pos.vitri', { cachM: s.cachM, banKinh: s.banKinh, saiSo: s.saiSo, tenCh: s.tenCh, lucDuoc: s.lucDuoc, lucDo: s.lucDo, diem: s.diem }); }
     return tt;
   },
-  do: () => {
+  do: (moi = false) => {
     if (dangDoVT) return dangDoVT;
     const chay = async (): Promise<TrangThaiVT> => {
       const token = usePhien.getState().token; if (!token) return get().tt;
       set({ dangDo: true });
       let vt: ViTri | null = null; let loi: LoiViTri | null = null;
-      try { vt = await layViTri(); } catch (e) { loi = e instanceof LoiViTri ? e : new LoiViTri('KHONG_DO_DUOC'); }
+      try { vt = await layViTri(moi); } catch (e) { loi = e instanceof LoiViTri ? e : new LoiViTri('KHONG_DO_DUOC'); }
       try {
         const r = await goi<any>('pos_vi_tri', { p_token: token, p_vt: goiViTri(vt) });
         if (usePhien.getState().token !== token) return get().tt;
@@ -257,29 +258,30 @@ export const useDanhMuc = create<KhoDanhMuc>((set, get) => ({
 // ───────── Giỏ hàng ─────────
 export interface DongGio { b: string; sl: number }
 export interface ChietKhau { id: string; trangThai: string; soTien: number; soTienDuyet: number | null; hetHan: string | null; lyDoTuChoi: string | null; tenDuyet: string | null; dauGio: string }
-export interface Khach { sdt: string; ten: string; thanThiet: boolean; le: boolean }
+export interface Khach { sdt: string; ten: string; danhXung: DanhXung; thanThiet: boolean; le: boolean }
 export interface HoaDon { bat: boolean; nguoi_mua: string; ten_cty: string; mst: string; email: string; dia_chi: string; ghi_chu: string }
 export interface DonGiu { khoa: string; luc: number; batDau: number | null; dong: DongGio[]; khach: Khach; hoaDon: HoaDon }
 const HOA_DON_TRONG: HoaDon = { bat: false, nguoi_mua: '', ten_cty: '', mst: '', email: '', dia_chi: '', ghi_chu: '' };
-const GIO_TRONG = { dong: [] as DongGio[], khach: { sdt: '', ten: '', thanThiet: false, le: false } as Khach, hoaDon: HOA_DON_TRONG, ck: null as ChietKhau | null, batDau: null as number | null, giu: [] as DonGiu[] };
+const GIO_TRONG = { dong: [] as DongGio[], khach: { sdt: '', ten: '', danhXung: '', thanThiet: false, le: false } as Khach, hoaDon: HOA_DON_TRONG, hinhThuc: '', khachDua: '', ck: null as ChietKhau | null, batDau: null as number | null, giu: [] as DonGiu[] };
 interface KhoGio {
-  dong: DongGio[]; khach: Khach; hoaDon: HoaDon; ck: ChietKhau | null; batDau: number | null; giu: DonGiu[];
+  dong: DongGio[]; khach: Khach; hoaDon: HoaDon; hinhThuc: string; khachDua: string; ck: ChietKhau | null; batDau: number | null; giu: DonGiu[];
   khoiPhuc: () => Promise<void>;
   them: (b: string, sl?: number) => void;
   datSl: (b: string, sl: number) => void;
   datKhach: (k: Partial<Khach>) => void;
   datHoaDon: (h: Partial<HoaDon>) => void;
+  datTra: (t: { hinhThuc?: string; khachDua?: string }) => void;
   datCk: (ck: ChietKhau | null) => void;
   lamTrong: () => void;
   giuDon: () => void;
   layDonGiu: (khoa: string) => void;
 }
-const luuGio = (s: KhoGio) => ghi('pos.gio', { dong: s.dong, khach: s.khach, hoaDon: s.hoaDon, ck: s.ck, batDau: s.batDau, giu: s.giu });
+const luuGio = (s: KhoGio) => ghi('pos.gio', { dong: s.dong, khach: s.khach, hoaDon: s.hoaDon, hinhThuc: s.hinhThuc, khachDua: s.khachDua, ck: s.ck, batDau: s.batDau, giu: s.giu });
 export const useGio = create<KhoGio>((set, get) => ({
   ...GIO_TRONG,
   khoiPhuc: async () => {
     const l = await doc<any>('pos.gio');
-    if (l?.dong) set({ dong: l.dong, khach: { ...GIO_TRONG.khach, ...(l.khach || {}) }, hoaDon: { ...HOA_DON_TRONG, ...(l.hoaDon || {}) }, ck: l.ck || null, batDau: l.batDau || null, giu: l.giu || [] });
+    if (l?.dong) set({ dong: l.dong, khach: { ...GIO_TRONG.khach, ...(l.khach || {}) }, hoaDon: { ...HOA_DON_TRONG, ...(l.hoaDon || {}) }, hinhThuc: l.hinhThuc || '', khachDua: l.khachDua || '', ck: l.ck || null, batDau: l.batDau || null, giu: l.giu || [] });
   },
   them: (b, sl = 1) => {
     const co = get().dong.find((d) => d.b === b);
@@ -289,6 +291,7 @@ export const useGio = create<KhoGio>((set, get) => ({
   datSl: (b, sl) => { const dong = sl <= 0 ? get().dong.filter((d) => d.b !== b) : get().dong.map((d) => (d.b === b ? { ...d, sl } : d)); set({ dong }); luuGio(get()); },
   datKhach: (k) => { set({ khach: { ...get().khach, ...k } }); luuGio(get()); },
   datHoaDon: (h) => { set({ hoaDon: { ...get().hoaDon, ...h } }); luuGio(get()); },
+  datTra: (t) => { set(t); luuGio(get()); },
   datCk: (ck) => { set({ ck }); luuGio(get()); },
   lamTrong: () => { set({ ...GIO_TRONG, giu: get().giu }); luuGio(get()); },
   // Khách phân vân: cất giỏ lại, bán cho khách sau, rồi mở ra tiếp
@@ -300,7 +303,7 @@ export const useGio = create<KhoGio>((set, get) => ({
   layDonGiu: (khoa) => {
     const s = get(); const d = s.giu.find((x) => x.khoa === khoa); if (!d) return;
     if (s.dong.length) get().giuDon();
-    set({ dong: d.dong, khach: d.khach, hoaDon: d.hoaDon, batDau: d.batDau, ck: null, giu: get().giu.filter((x) => x.khoa !== khoa) }); luuGio(get());
+    set({ dong: d.dong, khach: { ...GIO_TRONG.khach, ...d.khach }, hoaDon: d.hoaDon, hinhThuc: '', khachDua: '', batDau: d.batDau, ck: null, giu: get().giu.filter((x) => x.khoa !== khoa) }); luuGio(get());
   },
 }));
 

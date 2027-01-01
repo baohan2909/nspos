@@ -8,7 +8,7 @@ import { bao, baoLoi, goiPos, usePhien } from '@/lib/kho';
 import { khoangCach, ngayGio, tenHinhThuc, tien } from '@/lib/dinh-dang';
 import { AnhSP, Dong, HuyHieu, Ke, ManTrong, Nut, ONhap, The, TieuDeMan } from '@/ui/co-ban';
 import { chu, do_, mau } from '@/ui/mau';
-import { nhanVai } from '../gio-hang';
+import { nhanVai } from '@/ui/DongSP';
 import { NenHao } from '@/ui/NenHao';
 
 export interface DongDon { id: number; loai: string; barcode: string; ma: string; ten: string; hinh: string | null; gia_niem_yet: number; gia_tra: number; vai: string | null; nhom: number | null; da_doi: boolean }

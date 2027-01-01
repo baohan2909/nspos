@@ -91,7 +91,7 @@ export function KhoaManHinh() {
       <Text style={[chu.phu, { color: 'rgba(255,255,255,0.74)', textAlign: 'center', marginTop: 8, maxWidth: 360 }]}>{nd.m}</Text>
       <View style={{ alignSelf: 'stretch', gap: 12, marginTop: 24 }}>
         <Nut testID="nut-kiem-vi-tri" chu={dangDo ? 'Đang đo vị trí' : 'Kiểm tra lại'} bieu={dangDo ? undefined : 'vitri'} dangChay={dangDo}
-          onPress={() => useViTri.getState().do().then((x) => { if (x === 'DUOC') bao('Đã xác nhận vị trí', 'tot'); })} />
+          onPress={() => useViTri.getState().do(true).then((x) => { if (x === 'DUOC') bao('Đã xác nhận vị trí', 'tot'); })} />
         {tt === 'TU_CHOI' && Platform.OS !== 'web' ? <Nut chu="Mở cài đặt" kieu="phu" onPress={() => Linking.openSettings()} /> : null}
         {tt !== 'DANG_DO' ? <Nut testID="nut-khoa-dang-xuat" chu="Đăng xuất" kieu="mo" onPress={() => usePhien.getState().dangXuat()} /> : null}
       </View>

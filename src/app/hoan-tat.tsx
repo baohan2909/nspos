@@ -43,7 +43,10 @@ export default function HoanTat() {
         </View>
       </View>
       <View style={{ paddingHorizontal: 16, paddingBottom: Math.max(le.bottom, 16), gap: 10, width: '100%', maxWidth: 472, alignSelf: 'center' }}>
-        <Nut testID="nut-don-moi" chu="Đơn mới" bieu="cong" onPress={() => router.dismissTo('/')} />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Nut testID="nut-don-moi" chu="Đơn mới" kieu="phu" bieu="cong" onPress={() => router.dismissTo('/')} style={{ flex: 1 }} />
+          <Nut testID="nut-noi-tiep" chu="Nói đơn mới" bieu="mic" onPress={() => router.replace({ pathname: '/noi', params: { nghe: '1' } })} style={{ flex: 1 }} />
+        </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {vuaXong.chu ? <Nut testID="nut-gui-khach" chu="Gửi khách" kieu="phu" bieu="chiase" onPress={guiKhach} style={{ flex: 1 }} /> : null}
           {!choGui && p.id ? <Nut testID="nut-xem-don" chu="Xem đơn" kieu="phu" bieu="hoadon" onPress={() => router.replace(`/don/${p.id}`)} style={{ flex: 1 }} /> : null}

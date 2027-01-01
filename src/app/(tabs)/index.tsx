@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bao, baoLoi, SanPham, tinhGio, useDanhMuc, useGio, useHangCho, usePhien, useViTri } from '@/lib/kho';
 import { boDau, gioPhut, hienSdt, tachMa, tenHien, tien, xepMaTheoCo } from '@/lib/dinh-dang';
+import { ghepDanhXung } from '@/lib/giong-noi';
 import { Bieu } from '@/ui/Bieu';
 import { ChonCuaHang } from '@/ui/ChonCuaHang';
 import { AnhSP, Chip, DaiNhan, HuyHieu, ManTrong, NutTron, ONhap, TieuDeMan, rung, useKhung } from '@/ui/co-ban';
@@ -100,7 +101,7 @@ export default function BanHang() {
       <FlatList
         key={cot} data={ds} numColumns={cot} keyExtractor={(g) => g.khoa} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         columnWrapperStyle={{ gap: do_.khe, paddingHorizontal: do_.le + leNgoai }}
-        contentContainerStyle={{ gap: do_.khe, paddingBottom: le.bottom + (gio.soSp ? 190 : 110) }}
+        contentContainerStyle={{ gap: do_.khe, paddingBottom: le.bottom + 190 }}
         refreshControl={<RefreshControl refreshing={dangTai} onRefresh={() => useDanhMuc.getState().tai(true).catch(baoLoi)} tintColor={mau.nhan} />}
         ListHeaderComponent={(
           <View style={{ paddingHorizontal: leNgoai }}>
@@ -108,7 +109,6 @@ export default function BanHang() {
               phai={<View style={{ flexDirection: 'row', gap: 8 }}>
                 {soCho > 0 ? <HuyHieu chu={`${soCho} đơn chờ gửi`} loai="canh" bieu="dongho" /> : null}
                 {cuaHang.length > 1 ? <NutTron testID="nut-doi-ch" bieu="cuahang" nhan="Đổi cửa hàng" onPress={() => setMoCh(true)} /> : null}
-                <NutTron testID="nut-noi" bieu="mic" nhan="Nói để lên đơn" onPress={() => router.push('/noi')} />
               </View>} />
             <View style={{ paddingHorizontal: do_.le, marginTop: -2, marginBottom: 12 }}><VienTrangThai /></View>
             {giu.length ? (
@@ -117,7 +117,7 @@ export default function BanHang() {
                   <Pressable key={d.khoa} testID="don-giu" accessibilityRole="button" accessibilityLabel="Mở đơn đang giữ" onPress={() => { useGio.getState().layDonGiu(d.khoa); router.push('/gio-hang'); }}>
                     <Kinh style={{ borderRadius: 18, paddingVertical: 8, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 9 }}>
                       <Bieu ten="giu" co={18} sac={mau.vangDam} day={2} />
-                      <View><Text numberOfLines={1} style={[chu.ten, { fontSize: 13, lineHeight: 17, maxWidth: 170 }]}>{d.khach.ten || (d.khach.sdt ? hienSdt(d.khach.sdt) : 'Đơn đang giữ')}</Text>
+                      <View><Text numberOfLines={1} style={[chu.ten, { fontSize: 13, lineHeight: 17, maxWidth: 170 }]}>{ghepDanhXung(d.khach) || (d.khach.sdt ? hienSdt(d.khach.sdt) : 'Đơn đang giữ')}</Text>
                         <Text style={[chu.chuThich, chu.so, { fontSize: 12, lineHeight: 15 }]}>{d.dong.reduce((t, x) => t + x.sl, 0)} sản phẩm · {gioPhut(new Date(d.luc))}</Text></View>
                     </Kinh>
                   </Pressable>
@@ -142,10 +142,12 @@ export default function BanHang() {
         renderItem={({ item }) => <TheMau g={item} rong={rongThe} trongGio={trongGio} onThem={them} onXem={(s) => router.push(`/san-pham/${s.b}`)} />}
       />
 
-      {gio.soSp > 0 ? (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(le.bottom, 12) + 76, alignItems: 'center' }}>
+      {/* Nút micro luôn nằm dưới ngón cái: chạm là nghe ngay */}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(le.bottom, 12) + 76, alignItems: 'center', paddingHorizontal: 12 }}>
+        <View pointerEvents="box-none" style={{ width: '100%', maxWidth: 536, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 }}>
+        {gio.soSp > 0 ? (
           <Pressable testID="thanh-gio" accessibilityRole="button" accessibilityLabel={`Mở giỏ hàng, ${gio.soSp} sản phẩm, ${tien(gio.kq.tongTra)}`} onPress={() => router.push('/gio-hang')}
-            style={({ pressed }) => [{ width: '100%', maxWidth: 536, paddingHorizontal: 12 }, { transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
+            style={({ pressed }) => [{ flex: 1, minWidth: 0 }, { transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
             <View style={[{ backgroundColor: 'rgba(14,26,27,0.88)', borderRadius: 32, height: 64, paddingLeft: 20, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }, Platform.OS === 'web' ? ({ backdropFilter: 'blur(22px) saturate(160%)', boxShadow: '0 12px 30px rgba(14,26,27,0.25)' } as any) : bong]}>
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12, lineHeight: 16, fontFamily: chu.ten.fontFamily }}>{gio.soSp} sản phẩm{gio.kq.tietKiem > 0 ? ` · ${gio.kq.ten}` : ''}</Text>
@@ -159,8 +161,12 @@ export default function BanHang() {
               </View>
             </View>
           </Pressable>
+        ) : null}
+        <Pressable testID="nut-noi" accessibilityRole="button" accessibilityLabel="Nói để bán" onPress={() => { rung('vua'); router.push({ pathname: '/noi', params: { nghe: '1' } }); }} style={({ pressed }) => [{ borderRadius: 32, transform: [{ scale: pressed ? 0.95 : 1 }] }, quang]}>
+          <DaiNhan style={{ width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' }}><Bieu ten="mic" co={28} sac="#FFF" day={2} /></DaiNhan>
+        </Pressable>
         </View>
-      ) : null}
+      </View>
       <ChonCuaHang mo={moCh} dong={() => setMoCh(false)} />
     </View>
   );

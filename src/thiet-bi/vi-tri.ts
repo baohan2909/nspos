@@ -6,7 +6,7 @@ export class LoiViTri extends Error { ma: MaLoiViTri; constructor(ma: MaLoiViTri
 
 const doi = (p: ViTriMay.LocationObject): ViTri => ({ lat: p.coords.latitude, lng: p.coords.longitude, sai_so: Math.round(p.coords.accuracy ?? 9999), gia_lap: !!(p as any).mocked, luc: p.timestamp });
 
-export async function layViTri(): Promise<ViTri> {
+export async function layViTri(_moi = false): Promise<ViTri> {
   const q = await ViTriMay.requestForegroundPermissionsAsync();
   if (!q.granted) throw new LoiViTri('TU_CHOI');
   if (!(await ViTriMay.hasServicesEnabledAsync())) throw new LoiViTri('TAT');

@@ -1,7 +1,7 @@
 # NS POS — ứng dụng bán hàng Nón Sơn
 
 Một bộ mã nguồn chạy ba nơi: **bản web** (mở bằng Safari/Chrome, thêm được vào màn hình chính), **Android** và **iPhone**.
-Phiên bản: 0.3.1 (chỉ bán được tại cửa hàng, tài khoản riêng từng người, mã đơn theo Odoo) · Expo SDK 58 · React Native 0.88 · TypeScript.
+Phiên bản: 0.4.0 (nói một hơi ra cả đơn, nhập khách nhanh) · Expo SDK 58 · React Native 0.88 · TypeScript.
 
 ## Đã có
 
@@ -10,14 +10,14 @@ Phiên bản: 0.3.1 (chỉ bán được tại cửa hàng, tài khoản riêng 
 | Đăng nhập | Mã cửa hàng (dùng chung mật khẩu với app Đề nghị hàng hóa) ; mỗi ngày đăng nhập lại một lần. Mỗi nhân viên chọn tên mình và nhập PIN 6 số. Đăng nhập riêng bằng mã nhân viên đang tắt. |
 | Khóa theo vị trí | Chỉ dùng được trong bán kính quanh cửa hàng (mức chung + mức riêng từng cửa hàng). Máy chủ tự kiểm tra ở mọi lần gọi, không chỉ ở giao diện. Mỗi cửa hàng một máy: máy đầu tiên giữ chỗ, duyệt máy mới thì máy cũ tự ngắt. |
 | Bảo mật (quản trị) | Cảnh báo bất thường, duyệt / khóa máy từ xa, bán kính, cấp lại PIN, khóa nhân viên. |
-| Khách và hóa đơn | Số điện thoại + tên là chính, tự nhận khách cũ. Cần hóa đơn thì mở thêm mã số thuế, công ty, địa chỉ, email. |
+| Khách và hóa đơn | Chạm Anh hoặc Chị, gõ đủ số điện thoại là tự tra khách cũ và cất bàn phím; tên không bắt buộc. Cần hóa đơn thì mở thêm mã số thuế, công ty, địa chỉ, email. |
 | Mã đơn | Đơn `06013` + năm tháng ngày + số thứ tự; biên lai `CH06013-` + thời điểm + 2 số; ca `CA` + thời điểm. |
 | Ca bán hàng | Tự mở khi có đơn đầu; khép ca bằng tiền đếm được, lệch thì phải ghi lý do. |
 | Giữ đơn | Cất giỏ của khách đang phân vân, bán cho khách sau rồi mở lại. |
 | Bán hàng | Lưới sản phẩm có ảnh, gộp theo mẫu, chạm cỡ để thêm; tìm theo mã, tên, mã vạch; lọc Mũ bảo hiểm / Nón vải / Giảm giá / Phụ kiện. |
 | Khuyến mãi tự áp | Khách thân thiết mua 1 giảm 10%; từ 2 sản phẩm giảm 20%; mua 2 tặng 1 (quà đắt hơn thì bù chênh). App tự chọn cách khách trả ít nhất và giải thích cách tính. Chuyển nguyên từ tab Chương trình của app chấm công. |
 | Quét mã | Camera quét liên tục; có ô gõ mã khi mã mờ. |
-| Nói để lên đơn | “MC037A đen 1 cỡ L số lượng 2”. Chỉ nhận mã có thật trong danh mục; còn nhiều lựa chọn thì hỏi lại. |
+| Nói để bán | Chạm micro là nghe ngay, nói một hơi cả đơn: “MC037A đen 1 cỡ L, anh Nam 0903 123 456, tiền mặt”. Nói ngắt quãng, đọc từng số, đọc tên chữ cái đều được. Hiểu thêm: hai cái, khách đưa 2 triệu, bỏ MC031, khách quen, khách lẻ, xong. Chỉ nhận mã có thật trong danh mục; còn nhiều lựa chọn thì hỏi lại. |
 | Chiết khấu đặc biệt | Cửa hàng gửi yêu cầu, phòng Camera duyệt/từ chối ngay trên app; phê duyệt gắn với đúng giỏ hàng, hết hạn sau 10 phút, dùng một lần. |
 | Đổi hàng | Tìm đơn cũ theo mã đơn, mã biên lai (kể cả đơn bán trên máy tính Odoo) hoặc số điện thoại; tính lại cả đơn theo chương trình của ngày mua; rẻ hơn không hoàn tiền. |
 | Tồn kho | Tra tồn cửa hàng mình và các cửa hàng khác còn hàng, gần xếp trước. |

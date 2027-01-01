@@ -102,13 +102,13 @@ export function Chip({ chu: nhan, chon, onPress, dem, testID }: { chu: string; c
   );
 }
 
-export function ONhap({ nhan, bieu, style, khung, phai, ...p }: TextInputProps & { nhan?: string; bieu?: string; khung?: StyleProp<ViewStyle>; phai?: React.ReactNode }) {
+export function ONhap({ nhan, bieu, style, khung, phai, oRef, ...p }: TextInputProps & { nhan?: string; bieu?: string; khung?: StyleProp<ViewStyle>; phai?: React.ReactNode; oRef?: React.Ref<any> }) {
   return (
     <View style={khung}>
       {nhan ? <Text style={[chu.chuThich, { marginBottom: 6, marginLeft: 4 }]}>{nhan}</Text> : null}
       <View style={[{ height: 50, borderRadius: 16, backgroundColor: 'rgba(246,248,247,0.92)', borderWidth: 1, borderColor: 'rgba(14,26,27,0.07)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }, Platform.OS === 'web' ? ({ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 10px rgba(16,40,42,0.04)', backdropFilter: 'blur(12px)' } as any) : null]}>
         {bieu ? <Bieu ten={bieu} co={20} sac={mau.phu} /> : null}
-        <TextInput placeholderTextColor={mau.mo} {...p}
+        <TextInput ref={oRef} placeholderTextColor={mau.mo} {...p}
           style={[{ flex: 1, minWidth: 0, height: 48, fontSize: 17, color: mau.chu, fontFamily: chu.ten.fontFamily, padding: 0 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : null, style]} />
         {phai}
       </View>
